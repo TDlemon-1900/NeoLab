@@ -67,7 +67,7 @@ for (const id of ['ACT', 'CONNECT', 'THINK']) {
         id +
         '.js"; scene.add(create' +
         id +
-        '());\n// Options: bodyColor, eyeColor, accessory, resolution. Root: setAccessoryVisible(boolean), dispose().',
+        '());\n// Options: palette (soda, candy, porcelain), bodyColor, eyeColor, accessory, resolution.\n// Root: setAccessoryVisible(boolean), setPalette(name), pose({blink,lift,wave,beat}), react(seconds), actionDuration, createActionClip(), dispose().',
     },
   });
 }

@@ -1,5 +1,6 @@
 // CONNECT · 把触手、脚、头部融合为一个连续曲面，眼镜单独建模。
-import { CubicBezierCurve3 } from 'three';
+import { CubicBezierCurve3, MathUtils, BufferGeometry, Float32BufferAttribute, DoubleSide } from 'three';
+import { enamel } from '../finish.js';
 import {
   arch,
   assemble,
@@ -7,7 +8,8 @@ import {
   ellipsoid,
   group,
   join,
-  material,
+  mesh,
+  orb,
   PI,
   sample,
   tube,
@@ -68,15 +70,78 @@ function starPoints(x, y, r) {
   }
   return points;
 }
+// 折弯的镜片沿镜框弧度细分，透过镜片能看到原来的笑眼。
+function lensGeometry(outline, side) {
+  const pos = [],
+    idx = [],
+    n = outline.length;
+  for (let j = 0; j <= 8; j++) {
+    const r = j / 8;
+    for (let i = 0; i < n; i++) {
+      const p = outline[i],
+        x = side * (74 + (p.x - 74) * r);
+      pos.push(x, 51 + (p.y - 51) * r, 180 - x * x * 0.00109);
+      if (j === 0) continue;
+      const a = j * n + i,
+        b = j * n + ((i + 1) % n);
+      idx.push(a - n, a, b);
+      if (j > 1) idx.push(b, b - n, a - n);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// 两边分别在肩部弯曲，与身体相连的网格保持连续。形变和法线也一起导出。
+function rigArms(body) {
+  const g = body.geometry,
+    { position: p, normal: n } = g.attributes;
+  g.morphTargetsRelative = true;
+  g.morphAttributes.position = [];
+  g.morphAttributes.normal = [];
+  for (const side of [-1, 1]) {
+    const delta = p.clone(),
+      norm = n.clone();
+    delta.name = side < 0 ? 'Wave_L' : 'Wave_R';
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) * side,
+        y = p.getY(i);
+      const w = MathUtils.smoothstep(x, 162, 213) * MathUtils.smoothstep(y, -118, 26);
+      const a = -0.57 * w,
+        c = Math.cos(a) - 1,
+        s = Math.sin(a);
+      const dx = x - 208,
+        dy = y + 52;
+      delta.setXYZ(i, side * (c * dx - s * dy - 21 * w), s * dx + c * dy + 61 * w, 30 * w);
+      norm.setXYZ(i, c * n.getX(i) - side * s * n.getY(i), side * s * n.getX(i) + c * n.getY(i), 0);
+    }
+    g.morphAttributes.position.push(delta);
+    g.morphAttributes.normal.push(norm);
+  }
+  body.updateMorphTargets();
+}
 // frameColor 控制镜框颜色，frameRadius 调节单颗星的半径。
 export function createCONNECT(options = {}) {
-  const { frameColor = '#03b445', frameRadius = 78 } = options;
-  const { accessory, finish } = assemble('CONNECT', body, options, [
+  const { frameColor = '#04bc65', frameRadius = 78 } = options;
+  const {
+    accessory,
+    finish,
+    body: figure,
+  } = assemble('CONNECT', body, options, [
     ['Happy.L', arch(-60, 43, 25, 24), 13.5],
     ['Happy.R', arch(60, 43, 25, 25), 13.5],
   ]);
   const frame = group(accessory, 'Star glasses');
-  const rim = material('Emerald acetate', frameColor, 0.4);
+  rigArms(figure);
+  const rim = enamel('Emerald acetate', frameColor, 0.22, 0.77, 0.09);
+  const pin = enamel('Gilt hinge', '#ffcc50', 0.21, 0.5, 0.1, 0.56);
+  const edge = enamel('Mint bevel', '#afff98', 0.19, 0.7, 0.12);
+  const glass = enamel('Mint lens', '#78efbf', 0.12, 0.35, 0.1);
+  Object.assign(glass, { transparent: true, opacity: 0.14, depthWrite: false, side: DoubleSide });
+  glass.forceSinglePass = true;
   const star = starPoints(74, 51, frameRadius);
   for (const side of [-1, 1]) {
     const id = side === -1 ? 'L' : 'R';
@@ -85,9 +150,20 @@ export function createCONNECT(options = {}) {
       'Star.' + id,
       rim,
       star.map((p) => vec(side * p.x, p.y, p.z)),
-      8.6,
+      10.2,
       true,
     );
+    mesh(frame, 'Lens.' + id, lensGeometry(star, side), glass);
+    tube(
+      frame,
+      'Inner fillet.' + id,
+      edge,
+      star.map((p) => vec(side * (74 + 0.885 * (p.x - 74)), 51 + 0.885 * (p.y - 51), p.z + 6.1)),
+      1.8,
+      true,
+    );
+    orb(frame, 'Hinge.' + id, pin, [149 * side, 73, 154], [8, 10, 8]);
+    orb(frame, 'Pin.' + id, pin, [side * 139, 72, 168], [4, 4, 4]);
     tube(
       frame,
       'Temple.' + id,
@@ -104,20 +180,28 @@ export function createCONNECT(options = {}) {
       true,
     );
   }
-  tube(frame, 'Bridge', rim, [vec(0, 50, 178), vec(0, 62, 181), vec(0, 72, 179)], 11, false, true);
-  return finish((x, y, z, on) => {
-    const X = Math.abs(x);
-    let a = 1 - 0.1 * bell((y + 132) / 24) * bell((X - 58) / 48);
-    if (!on || z < -65 || y > 167 || y < -85) return a;
-    if (z > 30) {
-      let min = 1e6;
-      for (let i = 0; i < star.length; i += 2) {
-        const p = star[i];
-        min = Math.min(min, (X - p.x) ** 2 + (y - p.y + 11) ** 2);
+  tube(frame, 'Bridge', rim, [vec(0, 50, 178), vec(0, 62, 181), vec(0, 72, 179)], 10, false, true);
+  return finish(
+    (x, y, z, on) => {
+      const X = Math.abs(x);
+      let a = 1 - 0.1 * bell((y + 132) / 24) * bell((X - 58) / 48);
+      if (!on || z < -65 || y > 167 || y < -85) return a;
+      if (z > 30) {
+        let min = 1e6;
+        for (let i = 0; i < star.length; i += 2) {
+          const p = star[i];
+          min = Math.min(min, (X - p.x) ** 2 + (y - p.y + 11) ** 2);
+        }
+        a *= 1 - 0.17 * bell(Math.sqrt(min) / 24) * Math.min(1, z / 113);
       }
-      a *= 1 - 0.17 * bell(Math.sqrt(min) / 24) * Math.min(1, z / 113);
-    }
-    return a * (1 - 0.17 * bell((y - 61) / 16) * bell((X - 167) / 21));
-  });
+      return a * (1 - 0.17 * bell((y - 61) / 16) * bell((X - 167) / 21));
+    },
+    (lift, wave) => {
+      frame.rotation.z = 0.075 * wave;
+      frame.position.y = 12 * lift;
+      figure.morphTargetInfluences[0] = Math.max(0, wave);
+      figure.morphTargetInfluences[1] = Math.max(0, -wave);
+    },
+  );
 }
 export default createCONNECT;

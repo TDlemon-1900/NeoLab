@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NeoFuture · 角色预览</title>
+    <title>NeoFuture · ACT / CONNECT / THINK</title>
     <style>
       * {
         box-sizing: border-box;
@@ -18,10 +18,17 @@
           sans-serif;
       }
       body {
+        background: radial-gradient(ellipse at 43% 35%, #fffcf7, transparent 83%), #f5e9dd;
         margin: 0;
         min-height: 100svh;
         display: flex;
         flex-direction: column;
+      }
+      body[data-palette='candy'] {
+        background: radial-gradient(ellipse at 47% 37%, #fffafa, transparent 80%), #ebe5f6;
+      }
+      body[data-palette='porcelain'] {
+        background: radial-gradient(ellipse at 50% 40%, #fff, transparent 80%), #eeeef3;
       }
       header,
       footer {
@@ -46,9 +53,10 @@
       }
       nav {
         padding: 4px;
-        border: 1px solid #e3e4e8;
-        border-radius: 16px;
-        background: #eeeef1;
+        border: 1px solid #3029420a;
+        border-radius: 24px;
+        background: #36233b0b;
+        box-shadow: inset 0 1.5px 3px #17152508;
         gap: 2px;
       }
       button {
@@ -58,7 +66,7 @@
         justify-content: center;
         align-items: center;
         border: 0;
-        border-radius: 11px;
+        border-radius: 20px;
         color: #4c505a;
         white-space: nowrap;
         background: transparent;
@@ -85,7 +93,7 @@
       }
       button:hover {
         color: #131417;
-        background: #e9e9ed;
+        background: #36233b0a;
       }
       nav button {
         font:
@@ -128,14 +136,18 @@
         height: 100%;
         display: block;
       }
-      canvas:active {
+      canvas.near {
+        cursor: pointer;
+      }
+      canvas:active,
+      canvas.near:active {
         cursor: grabbing;
       }
       #labels button {
         position: absolute;
         transform: translate(-50%, -50%);
         font:
-          600 clamp(14px, 1.54vw, 31px) Menlo,
+          650 clamp(14px, 1.35vw, 28px) Menlo,
           ui-monospace,
           monospace;
         color: #202127;
@@ -169,10 +181,10 @@
         font-size: 13px;
       }
       .tools {
-        background: #fff;
+        background: #ffffffdb;
         border: 1px solid #e8e8eb;
         padding: 5px;
-        border-radius: 17px;
+        border-radius: 30px;
         box-shadow:
           0 6px 18px #24263708,
           0 1px 3px #33374a07;
@@ -183,23 +195,63 @@
       }
       .tools button[aria-pressed='true'],
       #compare[aria-pressed='true'] {
-        background: #edf0f6;
+        background: #2f264410;
         color: #121925;
       }
-      #status {
+      button:active {
+        scale: 0.96;
+      }
+      #sound {
+        width: 37px;
+        padding: 0;
+      }
+      #sound[aria-pressed='true'] .off,
+      #sound[aria-pressed='false'] .on {
+        display: none;
+      }
+      #palettes {
         justify-self: end;
-        font:
-          12px Menlo,
-          monospace;
-        letter-spacing: 0.07em;
+        display: flex;
+        align-items: center;
+        gap: 9px;
       }
-      #notice {
-        position: absolute;
-        inset: 45% 0 auto;
-        text-align: center;
-        color: #5e6672;
+      #palettes button {
+        position: relative;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 2px solid transparent;
+        border-radius: 50%;
+        background: none;
+        transition: transform 0.22s;
       }
-      @media (max-width: 1000px) {
+      #palettes button::after {
+        content: '';
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 18%, #ffffff9c, transparent 44%), var(--swatch);
+        box-shadow:
+          inset 0 1px 1px white,
+          inset 0 -3px 4px #130e392f,
+          0 1px 3px #1d1b3826;
+      }
+      #palettes button[aria-pressed='true'] {
+        border-color: #24242d;
+      }
+      #palettes button:hover {
+        transform: translateY(-2px);
+      }
+      button[data-palette='soda'] {
+        --swatch: conic-gradient(from 55deg, #a069ec 33%, #ffb42f 33% 66%, #21d1bd 66%);
+      }
+      button[data-palette='candy'] {
+        --swatch: conic-gradient(from 55deg, #ffd441 33%, #fc669c 33% 66%, #608eff 66%);
+      }
+      button[data-palette='porcelain'] {
+        --swatch: linear-gradient(#fff, #e9e8ed);
+      }
+      @media (max-width: 1060px) {
         header {
           height: auto;
           padding-block: 23px 0;
@@ -211,18 +263,31 @@
           justify-self: center;
         }
         footer {
-          grid-template-columns: 1fr;
-          justify-items: center;
+          grid-template-columns: auto auto;
+          justify-content: center;
+          gap: 10px 16px;
           padding: 10px 8px 20px;
         }
         footer .hint {
-          order: 2;
-        }
-        #status {
-          display: none;
+          grid-column: 1/-1;
+          grid-row: 2;
+          justify-self: center;
         }
       }
       @media (max-width: 650px) {
+        footer {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 8px;
+        }
+        footer .hint {
+          grid-row: 3;
+          font-size: 12px;
+        }
+        #palettes {
+          justify-self: center;
+          grid-row: 1;
+        }
         header {
           padding: 18px 14px 0;
           gap: 16px 5px;
@@ -241,7 +306,7 @@
           gap: 0;
         }
         .tools button {
-          padding: 0 11px;
+          padding: 0 clamp(5px, 2.4vw, 11px);
           font-size: 12px;
         }
         nav button {
@@ -273,20 +338,23 @@
       </div>
     </header>
     <main id="stage">
-      <canvas aria-label="NeoFuture 三维角色，拖动旋转，滚轮缩放" tabindex="0"></canvas>
+      <canvas
+        aria-label="点击角色或按空格互动，拖动或用方向键旋转，滚轮缩放，Home 复位"
+        tabindex="0"
+      ></canvas>
       <div id="labels"></div>
       <div id="notice" role="status">正在生成模型…</div>
       <div id="ref" hidden><img src="reference/trio.png" alt="配饰版定稿" /></div>
     </main>
     <footer>
-      <div class="hint">拖动旋转 · 双指或滚轮缩放</div>
+      <div class="hint">轻点互动 · 拖动旋转 · 双指或滚轮缩放</div>
       <div class="tools">
         <button id="spin" aria-pressed="false">
           <svg viewBox="0 0 24 24">
             <path d="M6 10c-7 2-5 7.5 6 7.5s13-5.5 6-7.5M9 14l3 3.5L9 21M12 12V3m-3 3 3-3 3 3" /></svg
           >转台
         </button>
-        <button id="float" aria-pressed="false">
+        <button id="float" aria-pressed="true" title="切换漂浮与眨眼">
           <svg viewBox="0 0 24 24"><path d="M2 12c5-16 7 16 12 0s6-1 8 0M5 21h14" /></svg>漂浮
         </button>
         <button id="accessory" aria-pressed="true">
@@ -299,8 +367,24 @@
         <button id="reset">
           <svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6" /></svg>复位
         </button>
+        <button id="sound" aria-label="互动音效" aria-pressed="false" title="互动音效">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="off" d="m16 10 5 5m-5 0 5-5" />
+            <path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+          </svg>
+        </button>
       </div>
-      <div id="status">NEOFUTURE / 3D</div>
+      <div id="palettes" role="group" aria-label="选择配色">
+        <button data-palette="soda" aria-pressed="true" title="果味汽水" aria-label="果味汽水"></button>
+        <button data-palette="candy" aria-pressed="false" title="跳跳糖" aria-label="跳跳糖"></button>
+        <button
+          data-palette="porcelain"
+          aria-pressed="false"
+          title="经典瓷白"
+          aria-label="经典瓷白"
+        ></button>
+      </div>
     </footer>
     <script type="module" src="./src/studio.js"></script>
   </body>

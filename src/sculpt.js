@@ -1,5 +1,7 @@
 // 共用建模工具。局部坐标 +Y 向上，+Z 朝正面，250 个造型单位 = 1 个 Three.js 单位。
 import * as T from 'three';
+import { perform, createActionClip, actions } from './motion.js';
+import { enamel, paintBody, projectGearShadows } from './finish.js';
 
 export const PI = Math.PI,
   TAU = 2 * PI;
@@ -161,7 +163,7 @@ export function depth(sdf, x, y) {
 export const arch = (x, y, width, height) =>
   sample(24, (t) => [x - width * Math.cos(t * PI), y + height * Math.sin(t * PI)]);
 export const bar = (x, y, length) => sample(12, (t) => [x, y + length * (t - 0.5)]);
-// 让眼睛的弧线和两个半球端点连成单个可选取网格。
+// 把弧线和两端的半球连成同一个网格。
 function raisedStroke(points, r) {
   const path = new T.CatmullRomCurve3(points);
   return sweep(72, 32, (u, t) => {
@@ -180,56 +182,93 @@ function raisedStroke(points, r) {
   });
 }
 
+function eyeShadow(eyePaths, x, y) {
+  let a = 1;
+  for (const [, path, r] of eyePaths) {
+    let d2 = 1e9;
+    for (const [px, py] of path) {
+      const dx = x - px - 1,
+        dy = y - py + 5;
+      d2 = Math.min(d2, dx * dx + dy * dy);
+    }
+    const d = Math.sqrt(d2);
+    a *= 1 - 0.44 * bell(d / (r + 2)) - 0.115 * bell(d / (r + 20));
+  }
+  return a;
+}
+
 export function assemble(name, sdf, opts, eyePaths) {
-  const { resolution = 138, bodyColor = '#f5f5f6', eyeColor = '#ffffff' } = opts;
+  const { resolution = 138, palette = 'soda' } = opts;
   if (!Number.isInteger(resolution) || resolution < 64 || resolution > 224)
     throw new RangeError('resolution: 64–224');
   const root = group(null, name);
   root.scale.setScalar(1 / 250);
-  const mat = material('Soft porcelain', bodyColor, 0.84);
+  const mat = enamel('Satin vinyl', 0xffffff, 0.51, 0.53, 0.108);
   mat.vertexColors = true;
   const body = mesh(root, 'Body', sculpt(sdf, resolution), mat);
   const eyes = group(root, 'Eyes'),
     accessory = group(root, 'Accessory');
-  const white = material('Raised white eyes', eyeColor, 0.58);
+  const iris = enamel('Enamel eyes', '#23182d', 0.28, 0.38, 0.136);
   for (const [id, path, r] of eyePaths) {
     const points = path.map(([x, y]) => vec(x, y, depth(sdf, x, y) - 1));
-    mesh(eyes, id, raisedStroke(points, r), white);
+    const shape = raisedStroke(points, r);
+    shape.computeBoundingBox();
+    const center = shape.boundingBox.getCenter(vec());
+    shape.translate(-center.x, -center.y, -center.z);
+    mesh(eyes, id, shape, iris, ...center.toArray());
   }
   const p = body.geometry.attributes.position;
-  const colors = new T.BufferAttribute(new Float32Array(p.count * 3), 3);
-  body.geometry.setAttribute('color', colors);
+  const isGear = name === 'ACT';
+  const relief = new T.Vector2();
+  const eyeAO = new Float32Array(p.count),
+    accessoryAO = new Float32Array(p.count);
+  const occlusion = new Float32Array(p.count);
   const base = new Float32Array(p.count);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i),
       z = p.getZ(i);
-    let a = 1;
-    if (z > 30 && Math.abs(x) < 155 && Math.abs(y - 40) < 120) {
-      for (const [, path, r] of eyePaths) {
-        let d2 = 1e9;
-        for (let j = 0; j < path.length; j++) {
-          const dx = x - path[j][0] - 1,
-            dy = y - path[j][1] + 5;
-          d2 = Math.min(d2, dx * dx + dy * dy);
-        }
-        const d = Math.sqrt(d2);
-        a *= 1 - 0.44 * bell(d / (r + 2)) - 0.115 * bell(d / (r + 20));
-      }
-    }
-    base[i] = a;
+    eyeAO[i] =
+      !isGear && z > 30 && Math.abs(x) < 155 && Math.abs(y - 40) < 120 ? eyeShadow(eyePaths, x, y) : 1;
+    const normal = body.geometry.attributes.normal;
+    // 在凹陷和手臂连接处估计环境遮蔽。
+    const gap = sdf(x + normal.getX(i) * 38, y + normal.getY(i) * 38, z + normal.getZ(i) * 38);
+    base[i] = 1 - 0.28 * (1 - T.MathUtils.smoothstep(gap, 2, 23));
   }
-  function finish(shade) {
+  function finish(shade, animate = () => {}) {
+    const gearShadow = isGear
+      ? projectGearShadows(body, accessory, shade, (x, y) => eyeShadow(eyePaths, x, y))
+      : null;
+    const repaint = paintBody(name, body, iris, opts, relief, gearShadow);
+    let activePalette = palette;
+    root.setPalette = (value) => {
+      repaint(value, isGear ? base : occlusion, eyeAO, accessoryAO);
+      activePalette = value;
+    };
+    root.pose = ({ blink = 0, lift = 0, wave = 0, beat = 0, gear = 0 } = {}) => {
+      relief.set(blink, lift * (name === 'ACT' ? 1 : 0.32));
+      for (const eye of eyes.children) {
+        eye.scale.z = 1 - blink * 0.35;
+        eye.scale.y = 1 - blink * (name === 'CONNECT' ? 0.58 : 0.88);
+      }
+      animate(lift, wave, beat, gear);
+    };
     root.setAccessoryVisible = (value) => {
       accessory.visible = Boolean(value);
+      if (isGear) return;
       for (let i = 0; i < p.count; i++) {
-        const a = base[i] * shade(p.getX(i), p.getY(i), p.getZ(i), accessory.visible);
-        colors.setXYZ(i, a, a, a);
+        accessoryAO[i] = Math.max(0.15, shade(p.getX(i), p.getY(i), p.getZ(i), accessory.visible));
+        occlusion[i] = base[i] * eyeAO[i] * accessoryAO[i];
       }
-      colors.needsUpdate = true;
+      root.setPalette(activePalette);
     };
     root.setAccessoryVisible(opts.accessory !== false);
+    if (isGear) root.setPalette(palette);
+    root.actionDuration = actions[name].length;
+    root.react = (seconds, options) => perform(root, seconds, options);
+    root.createActionClip = () => createActionClip(root);
     root.dispose = () => {
+      gearShadow?.dispose();
       const resources = new Set();
       root.traverse((o) => {
         if (o.isMesh) {
@@ -242,4 +281,43 @@ export function assemble(name, sdf, opts, eyePaths) {
     return root;
   }
   return { root, body, eyes, accessory, finish };
+}
+
+// 一条缝线只使用一个网格，避免每一针都增加一次绘制。
+export function stitches(parent, name, mat, point, count, radius) {
+  const pos = [],
+    indices = [],
+    sides = 7;
+  for (let k = 0; k < count; k++) {
+    const a = point((k + 0.14) / count),
+      b = point((k + 0.86) / count);
+    const d = b.clone().sub(a).normalize();
+    const u = d
+      .clone()
+      .cross(Math.abs(d.z) < 0.92 ? vec(0, 0, 1) : vec(0, 1, 0))
+      .normalize();
+    const v = d.clone().cross(u);
+    const start = pos.length / 3;
+    for (const p of [a, b])
+      for (let j = 0; j < sides; j++) {
+        const t = (TAU * j) / sides;
+        pos.push(
+          ...p
+            .clone()
+            .addScaledVector(u, radius * Math.cos(t))
+            .addScaledVector(v, radius * Math.sin(t))
+            .toArray(),
+        );
+      }
+    for (let j = 0; j < sides; j++) {
+      const i = start + j,
+        l = start + ((j + 1) % sides);
+      indices.push(i, l, i + sides, l, l + sides, i + sides);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return mesh(parent, name, g, mat);
 }
