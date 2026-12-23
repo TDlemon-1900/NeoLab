@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NeoFuture · 角色预览</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color: #151820;
+        background: #f6f6f8;
+        font:
+          14px -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      footer {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 0 clamp(18px, 3.8vw, 84px);
+        gap: 15px;
+      }
+      header {
+        height: 96px;
+      }
+      header .brand {
+        width: clamp(138px, 13vw, 221px);
+      }
+      nav,
+      .tools,
+      #actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      nav {
+        padding: 4px;
+        border: 1px solid #e3e4e8;
+        border-radius: 16px;
+        background: #eeeef1;
+        gap: 2px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 0;
+        border-radius: 11px;
+        color: #4c505a;
+        white-space: nowrap;
+        background: transparent;
+        gap: 7px;
+        height: 38px;
+        padding: 0 14px;
+        font-weight: 500;
+        transition:
+          background 0.16s,
+          color 0.16s;
+      }
+      button svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      button:focus-visible {
+        outline: 2px solid #296fff;
+        outline-offset: 2px;
+      }
+      button:hover {
+        color: #131417;
+        background: #e9e9ed;
+      }
+      nav button {
+        font:
+          600 12px ui-monospace,
+          Menlo,
+          monospace;
+        letter-spacing: 0.055em;
+        height: 31px;
+      }
+      nav button[aria-pressed='true'] {
+        color: #12131a;
+        background: white;
+        box-shadow: 0 1px 4px #1919281c;
+      }
+      #actions {
+        justify-self: end;
+      }
+      #export {
+        background: #17191f;
+        color: white;
+        font-size: 13px;
+        padding: 0 17px;
+      }
+      #export:hover {
+        background: #343944;
+      }
+      #stage {
+        flex: 1;
+        min-height: 300px;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #labels button {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font:
+          600 clamp(14px, 1.54vw, 31px) Menlo,
+          ui-monospace,
+          monospace;
+        color: #202127;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+      }
+      #labels button:hover {
+        background: transparent;
+        color: #6a6e79;
+      }
+      #ref {
+        position: absolute;
+        inset: 0;
+        background: #f6f6f8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #ref img {
+        width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      footer {
+        padding-block: 20px 32px;
+        color: #727682;
+        font-size: 13px;
+      }
+      .tools {
+        background: #fff;
+        border: 1px solid #e8e8eb;
+        padding: 5px;
+        border-radius: 17px;
+        box-shadow:
+          0 6px 18px #24263708,
+          0 1px 3px #33374a07;
+      }
+      .tools button {
+        height: 36px;
+        gap: 5px;
+      }
+      .tools button[aria-pressed='true'],
+      #compare[aria-pressed='true'] {
+        background: #edf0f6;
+        color: #121925;
+      }
+      #status {
+        justify-self: end;
+        font:
+          12px Menlo,
+          monospace;
+        letter-spacing: 0.07em;
+      }
+      #notice {
+        position: absolute;
+        inset: 45% 0 auto;
+        text-align: center;
+        color: #5e6672;
+      }
+      @media (max-width: 1000px) {
+        header {
+          height: auto;
+          padding-block: 23px 0;
+          grid-template-columns: 1fr auto;
+        }
+        nav {
+          grid-row: 2;
+          grid-column: span 2;
+          justify-self: center;
+        }
+        footer {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          padding: 10px 8px 20px;
+        }
+        footer .hint {
+          order: 2;
+        }
+        #status {
+          display: none;
+        }
+      }
+      @media (max-width: 650px) {
+        header {
+          padding: 18px 14px 0;
+          gap: 16px 5px;
+        }
+        #actions {
+          gap: 2px;
+        }
+        #actions button {
+          font-size: 12px;
+          padding: 0 10px;
+        }
+        #compare svg {
+          display: none;
+        }
+        .tools {
+          gap: 0;
+        }
+        .tools button {
+          padding: 0 11px;
+          font-size: 12px;
+        }
+        nav button {
+          padding-inline: 12px;
+        }
+        header .brand {
+          width: 126px;
+        }
+        #labels button {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img class="brand" src="reference/wordmark.svg" alt="NeoFuture" />
+      <nav aria-label="选择角色">
+        <button data-i="-1" aria-pressed="true">全部</button><button data-i="0">ACT</button
+        ><button data-i="1">CONNECT</button><button data-i="2">THINK</button>
+      </nav>
+      <div id="actions">
+        <button id="compare" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18M8 5H4v14h4M16 5h4v14h-4" /></svg><span>看原稿</span>
+        </button>
+        <button id="export">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg>导出 GLB
+        </button>
+      </div>
+    </header>
+    <main id="stage">
+      <canvas aria-label="NeoFuture 三维角色，拖动旋转，滚轮缩放" tabindex="0"></canvas>
+      <div id="labels"></div>
+      <div id="notice" role="status">正在生成模型…</div>
+      <div id="ref" hidden><img src="reference/trio.png" alt="配饰版定稿" /></div>
+    </main>
+    <footer>
+      <div class="hint">拖动旋转 · 双指或滚轮缩放</div>
+      <div class="tools">
+        <button id="spin" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 10c-7 2-5 7.5 6 7.5s13-5.5 6-7.5M9 14l3 3.5L9 21M12 12V3m-3 3 3-3 3 3" /></svg
+          >转台
+        </button>
+        <button id="float" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M2 12c5-16 7 16 12 0s6-1 8 0M5 21h14" /></svg>漂浮
+        </button>
+        <button id="accessory" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="6" cy="14" r="4.5" />
+            <circle cx="18" cy="14" r="4.5" />
+            <path d="M10.5 13h3M2 12l3-7h2m15 7-3-7h-2" /></svg
+          >配饰
+        </button>
+        <button id="reset">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6" /></svg>复位
+        </button>
+      </div>
+      <div id="status">NEOFUTURE / 3D</div>
+    </footer>
+    <script type="module" src="./src/studio.js"></script>
+  </body>
+</html>
