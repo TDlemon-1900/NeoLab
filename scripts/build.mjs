@@ -15,7 +15,7 @@ async function bundle() {
   });
   let html = await readFile('index.html', 'utf8');
   for (const [file, mime] of [
-    ['wordmark.svg', 'svg+xml'],
+    ['wordmark-allo-trio-flat.svg', 'svg+xml'],
     ['trio.png', 'png'],
   ]) {
     const path = 'reference/' + file;
@@ -24,6 +24,7 @@ async function bundle() {
       'data:image/' + mime + ';base64,' + (await readFile(path)).toString('base64'),
     );
   }
+  html = html.replace('reference/AlloVariable.woff2', 'data:font/woff2;base64,' + (await readFile('reference/AlloVariable.woff2')).toString('base64'));
   return html.replace(
     '<script type="module" src="./src/studio.js"></script>',
     () => '<script>' + outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + '</script>',

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="804" height="116" viewBox="0 0 804 116" fill="#151522" fill-rule="evenodd" role="img" aria-label="NeoFuture">
+<title>NeoFuture</title>
+<defs>
+  <linearGradient id="act" gradientUnits="userSpaceOnUse" x1="5" y1="100" x2="41" y2="57">
+    <stop stop-color="#ffae10"/><stop offset=".6" stop-color="#ffcf32"/><stop offset="1" stop-color="#ff9210"/>
+  </linearGradient>
+  <linearGradient id="connect" gradientUnits="userSpaceOnUse" x1="2" y1="7" x2="115" y2="99">
+    <stop stop-color="#ce93ff"/><stop offset=".5" stop-color="#a362fa"/><stop offset="1" stop-color="#7943ed"/>
+  </linearGradient>
+  <linearGradient id="think" gradientUnits="userSpaceOnUse" x1="94" y1="0" x2="70" y2="54">
+    <stop stop-color="#48ebd3"/><stop offset=".58" stop-color="#15d0bf"/><stop offset="1" stop-color="#05adaf"/>
+  </linearGradient>
+</defs>
+<g transform="translate(0 2)"><g transform="matrix(1 0 -.089285714 1 10 0)" fill-rule="evenodd">
+  <path d="M0 22C0 9.25 9.25 0 22 0C29 0 34 2.25 39 7L74 39C78 51.5 89 57.5 100 63.5C111 69.5 118 79 118 90C118 102.75 108.75 112 96 112C89 112 84 109.75 79 105L44 73C40 60.5 29 54.5 18 48.5C7 42.5 0 33 0 22Z" fill="url(#connect)"/>
+  <path d="M0 22C0 33 7 41 18 47C29 53 40 59 44 73V90C44 102.75 34.75 112 22 112S0 102.75 0 90Z" fill="url(#act)"/>
+  <path d="M118 90C118 79 111 71 100 65C89 59 78 53 74 39V22C74 9.25 83.25 0 96 0S118 9.25 118 22V90Z" fill="url(#think)"/>
+  <path d="M46.4 49a4.6 4.6 0 0 1 9.2 0v14a4.6 4.6 0 0 1 -9.2 0ZM62.4 49a4.6 4.6 0 0 1 9.2 0v14a4.6 4.6 0 0 1 -9.2 0Z" fill="#fff"/>
+</g>
+<g transform="translate(164 9.08) scale(.92)" stroke-linejoin="round" stroke-width="3.8" stroke="#151522">
+  <path transform="translate(0 0)" d="M0 100V0H17.5L68 73V0H84V100H67L16 26V100Z"/>
+  <path transform="translate(98 0)" d="M70 66H15C16 81 24 89 37 89C46 89 52 85 55 78H70C66 93 54 102 36 102C14 102 0 86 0 64C0 41 15 25 36 25C58 25 71 41 70 66ZM15.5 55H54C53 45 46 37 35.6 37C25.5 37 18 44 15.5 55Z"/>
+  <path transform="translate(180 0)" d="M36.5 25C59 25 73 41 73 63.5C73 86 59 102 36.5 102C14 102 0 86 0 63.5C0 41 14 25 36.5 25ZM36.5 38C23.5 38 15.5 48 15.5 63.5C15.5 79 23.5 89 36.5 89C49.5 89 57.5 79 57.5 63.5C57.5 48 49.5 38 36.5 38Z"/>
+  <path transform="translate(269 0)" d="M0 100V0H68V14.5H16.5V44.5H61V59H16.5V100Z"/>
+  <path transform="translate(349 0)" d="M0 27H15.5V70Q15.5 89 31 89C42.5 89 50 80.5 50 68.5V27H65.5V100H50.5V89C46 97 38.5 102 27 102Q0 102 0 72Z"/>
+  <path transform="translate(426 0)" d="M0 39.5V27H13V7H28.5V27H46.5V39.5H28.5V77Q28.5 87 38.5 87H46.5V100H33.5Q13 100 13 79V39.5Z"/>
+  <path transform="translate(486 0)" d="M0 27H15.5V70Q15.5 89 31 89C42.5 89 50 80.5 50 68.5V27H65.5V100H50.5V89C46 97 38.5 102 27 102Q0 102 0 72Z"/>
+  <path transform="translate(568 0)" d="M0 100V27H15V41C19 30 28 24 43 26V41C26 39 15.5 48 15.5 65V100Z"/>
+  <path transform="translate(620 0)" d="M70 66H15C16 81 24 89 37 89C46 89 52 85 55 78H70C66 93 54 102 36 102C14 102 0 86 0 64C0 41 15 25 36 25C58 25 71 41 70 66ZM15.5 55H54C53 45 46 37 35.6 37C25.5 37 18 44 15.5 55Z"/>
+</g></g>
+</svg>
