@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const board = await readFile(new URL('../brand/coloring/NeoFuture-Coloring-Board.html', import.meta.url), 'utf8');
+const board = await readFile(new URL('../brand/coloring/NeoLab-Coloring-Board.html', import.meta.url), 'utf8');
 
 test('coloring board keeps semantic boundaries hidden by default', () => {
   assert.match(board, /id="showBoundaries" type="checkbox"\s*\/>显示辅助边界线框/);

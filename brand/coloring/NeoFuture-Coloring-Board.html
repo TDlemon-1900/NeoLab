@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NeoFuture · 手工染色板</title>
+  <title>NeoLab · 手工染色板</title>
   <style>
     :root { color-scheme: light; --ink:#151522; --muted:#6c6d78; --panel:#f7f7f9; --line:#e5e5eb; }
     * { box-sizing:border-box; }
@@ -59,7 +59,7 @@
   <main class="shell">
     <header>
       <div>
-        <h1>NeoFuture · 手工染色板</h1>
+        <h1>NeoLab · 手工染色板</h1>
         <p class="subtitle">以原始黑白蒙版为底稿进行区域染色。区域归属在内部计算，默认不叠加任何辅助线。</p>
       </div>
       <div class="status" id="status">正在加载线稿…</div>
@@ -67,7 +67,7 @@
 
     <div class="workspace">
       <section class="board-card">
-        <div class="board-wrap" id="boardWrap" aria-label="NeoFuture 手工染色画布">
+        <div class="board-wrap" id="boardWrap" aria-label="NeoLab 手工染色画布">
           <canvas id="guideCanvas" width="1536" height="1024"></canvas>
           <canvas id="paintCanvas" width="1536" height="1024"></canvas>
           <canvas id="linesCanvas" width="1536" height="1024"></canvas>
@@ -122,8 +122,8 @@
     </div>
   </main>
 
-  <script id="inkSvgSource" type="text/plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 693.33333" width="1536" height="1024" role="img" aria-label="NeoFuture">
-  <title>NeoFuture · ACT, CONNECT &amp; THINK</title>
+  <script id="inkSvgSource" type="text/plain"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 693.33333" width="1536" height="1024" role="img" aria-label="NeoLab">
+  <title>NeoLab · ACT, CONNECT &amp; THINK</title>
   <defs>
     <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1040" height="694" mask-type="luminance">
       <rect width="1040" height="694" fill="white"/>
@@ -388,7 +388,7 @@
       image.onerror = () => setStatus('线稿加载失败，请重新打开染色板');
       const embedded = document.querySelector('#inkSvgSource')?.textContent.trim();
       if (!embedded || embedded === '<!-- INLINE_INK_SVG -->') {
-        image.src = '../logo/NeoFuture-Trio-Ink.svg';
+        image.src = '../logo/NeoLab-Trio-Ink.svg';
         return;
       }
       image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(embedded)}`;
@@ -399,7 +399,7 @@
       ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
       if (includeGuide.checked) { ctx.globalAlpha=1; ctx.drawImage(guide,0,0); }
       ctx.drawImage(paint,0,0); ctx.drawImage(lines,0,0); if (showBoundaries.checked) ctx.drawImage(boundaries,0,0);
-      const a=document.createElement('a'); a.download='NeoFuture-hand-colored.png'; a.href=out.toDataURL('image/png'); a.click();
+      const a=document.createElement('a'); a.download='NeoLab-hand-colored.png'; a.href=out.toDataURL('image/png'); a.click();
       setStatus('已导出 PNG · 完成后告诉我“完成”');
     }
     document.querySelectorAll('[data-color]').forEach(button => button.addEventListener('click', () => {

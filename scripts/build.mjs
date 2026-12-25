@@ -2,7 +2,7 @@
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-const target = 'dist/NeoFuture.html';
+const target = 'dist/NeoLab.html';
 async function bundle() {
   const { outputFiles } = await build({
     entryPoints: ['src/studio.js'],
@@ -60,7 +60,7 @@ for (const id of ['ACT', 'CONNECT', 'THINK']) {
     target: 'es2020',
     banner: {
       js:
-        '// NeoFuture · ' +
+        '// NeoLab · ' +
         id +
         ' | Three.js r180\n// import create' +
         id +

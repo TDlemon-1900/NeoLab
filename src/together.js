@@ -26,7 +26,7 @@ const renderShadowPass = shadowPass(renderer, scene, camera);
 lightStudio(renderer, scene);
 
 const portrait = new T.Group();
-portrait.name = 'NeoFuture · Together portrait';
+portrait.name = 'NeoLab · Together portrait';
 scene.add(portrait);
 
 const groundShadow = new T.Group();

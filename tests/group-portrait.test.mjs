@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 
-const pagePath = new URL('../brand/three/NeoFuture-Group-Portrait.html', import.meta.url);
+const pagePath = new URL('../brand/three/NeoLab-Group-Portrait.html', import.meta.url);
 const scenePath = new URL('../src/together.js', import.meta.url);
 const page = await readFile(pagePath, 'utf8');
 const scene = await readFile(scenePath, 'utf8');
@@ -41,5 +41,5 @@ test('character components keep explicit semantic ownership', () => {
 });
 
 test('the retired Together entry is removed', async () => {
-  await assert.rejects(access(new URL('../brand/three/NeoFuture-Together-Three.html', import.meta.url)));
+  await assert.rejects(access(new URL('../brand/three/NeoLab-Together-Three.html', import.meta.url)));
 });

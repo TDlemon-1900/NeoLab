@@ -436,9 +436,9 @@ $('#export').onclick = async () => {
   const btn = $('#export');
   btn.disabled = true;
   const set = new T.Group();
-  set.name = 'NeoFuture';
+  set.name = 'NeoLab';
   try {
-    const filename = selected < 0 ? 'NeoFuture' : items[selected].model.name;
+    const filename = selected < 0 ? 'NeoLab' : items[selected].model.name;
     const animations = [];
     items.forEach(({ create, pivot }, i) => {
       if (!pivot.visible) return;

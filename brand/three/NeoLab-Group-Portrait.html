@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NeoLab · Group Portrait</title>
+    <style>
+      @font-face {
+        font-family: Allo;
+        src: url('../../reference/AlloVariable.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      :root { color: #191821; background: #f7eee8; font-family: Allo, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #fffaf5 0%, #f8eee8 59%, #f0ddd3 100%); }
+      .shell { min-height: 100svh; display: flex; flex-direction: column; }
+      header { display: none; align-items: center; justify-content: space-between; gap: 24px; padding: 24px clamp(22px, 5vw, 76px) 14px; }
+      .brand { display: flex; align-items: center; gap: 13px; }
+      .mark { width: 40px; height: 40px; border-radius: 13px; object-fit: contain; background: #171821; padding: 7px; }
+      .wordmark { font-size: clamp(20px, 2.1vw, 30px); font-weight: 760; letter-spacing: -0.055em; }
+      .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .18em; color: #8c7b79; font-weight: 700; }
+      .hero-copy { text-align: right; }
+      .hero-copy strong { display: block; font-size: 14px; font-weight: 700; }
+      main { flex: 1; display: flex; flex-direction: column; min-height: 100svh; }
+      #stage { position: relative; flex: 1; min-height: 100svh; overflow: hidden; cursor: grab; touch-action: none; }
+      #stage:active { cursor: grabbing; }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .caption { display: none; position: absolute; left: clamp(22px, 5vw, 76px); bottom: 34px; z-index: 2; pointer-events: none; }
+      .caption h1 { margin: 0 0 8px; font-size: clamp(28px, 4.2vw, 58px); line-height: .92; letter-spacing: -.065em; }
+      .caption p { margin: 0; color: #816f70; font-size: 13px; }
+      .role-label { display: none; position: absolute; z-index: 3; transform: translate(-50%, -50%); gap: 2px; min-width: 74px; padding: 6px 10px; border: 1px solid #fff8f4; border-radius: 999px; background: #fffaf6d9; box-shadow: 0 10px 22px #6c414e12; text-align: center; pointer-events: none; transition: transform .18s ease; }
+      .role-label span { font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+      .role-label small { color: #8d7d7e; font-size: 9px; letter-spacing: .18em; }
+      .role-label[data-role='ACT'] span { color: #d5891c; }
+      .role-label[data-role='CONNECT'] span { color: #168e61; }
+      .role-label[data-role='THINK'] span { color: #7f52bd; }
+      .controls { display: none; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px 26px; }
+      button { border: 1px solid #e4d6d2; border-radius: 99px; background: #fffaf7d9; color: #3b3031; padding: 10px 18px; font: 650 13px Allo, sans-serif; cursor: pointer; box-shadow: 0 8px 24px #6c414e12; transition: transform .16s ease, background .16s ease; }
+      button:hover { background: white; transform: translateY(-1px); }
+      button:focus-visible { outline: 2px solid #296fff; outline-offset: 3px; }
+      #play { background: #191821; border-color: #191821; color: #fff; }
+      #play:hover { background: #343442; }
+      #status { min-width: 230px; color: #8d7d7e; font-size: 12px; text-align: right; }
+      @media (max-width: 700px) {
+        header { padding-top: 16px; }
+        .hero-copy { display: none; }
+        #stage { min-height: 560px; }
+        .caption { bottom: 22px; }
+        .caption h1 { font-size: 34px; }
+        .controls { flex-wrap: wrap; padding-bottom: 18px; }
+        #status { order: 3; width: 100%; min-width: 0; text-align: center; }
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "../../node_modules/three/build/three.module.js", "three/addons/": "../../node_modules/three/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <img class="mark" src="../logo/NeoLab-Group-Hug-Logo.png" alt="NeoLab 三角色合照 Logo" />
+          <div><div class="wordmark">NeoLab</div><div class="eyebrow">Group portrait</div></div>
+        </div>
+        <div class="hero-copy"><strong>ACT · CONNECT · THINK</strong><span class="eyebrow">One shared rhythm</span></div>
+      </header>
+      <main>
+        <section id="stage" aria-label="NeoLab 三角色合照">
+          <canvas id="canvas"></canvas>
+          <div class="caption"><h1>Make the future<br />together.</h1><p>行动先行，连接成网，思考让下一步更清晰。</p></div>
+        </section>
+        <div class="controls">
+          <span id="status">正在生成三角色合照…</span>
+          <button id="play" type="button">一起行动</button>
+          <button id="reset" type="button">复位构图</button>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="../../src/together.js"></script>
+  </body>
+</html>

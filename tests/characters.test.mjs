@@ -14,7 +14,7 @@ for (const [name, create, part, colorKey] of [
     const g = create({ resolution: 88, [colorKey]: '#129ace' });
     assert(g instanceof Group);
     assert.equal(g.name, name);
-    for (const mark of ['NeoFuture', 'Badge', 'Badge backing'])
+    for (const mark of ['NeoLab', 'Badge', 'Badge backing'])
       assert.equal(g.getObjectByName(mark), undefined);
     const body = g.getObjectByName('Body'),
       acc = g.getObjectByName('Accessory');
