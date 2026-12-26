@@ -56,20 +56,6 @@ const items = [createACT, createCONNECT, createTHINK].map((create, i) => {
     pivot,
     tag,
     fx: burst(scene, model.name),
-    yaw: 0,
-    pitch: 0,
-    v: 0,
-    x: 0,
-    y: 0,
-    lookX: 0,
-    lookY: 0,
-    targetX: 0,
-    targetY: 0,
-    down: false,
-    press: 0,
-    action: -1,
-    queued: false,
-    drift: 0,
   };
 });
 
@@ -256,7 +242,6 @@ document.querySelectorAll('button[data-palette]').forEach(
         .querySelectorAll('button[data-palette]')
         .forEach((k) => k.setAttribute('aria-pressed', k === b));
       for (const { model } of items) model.setPalette(palette);
-      schedule();
     }),
 );
 $('#spin').onclick = () => {

@@ -1,0 +1,63 @@
+.fb-opinions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.fb-opinions > .fb-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+}
+.fb-opinions header .fb-muted { margin: 4px 0 16px; }
+.fb-opinions .fb-answer {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  align-content: start;
+  font: var(--type-body);
+}
+.fb-answer p { line-height: 1.6; }
+.fb-answer div:has(> span > .lucide-bot) { height: auto; }
+.fb-answer [role="group"] { grid-template-columns: minmax(0, 1fr); }
+.fb-opinions button[aria-label] {
+  min-width: var(--icon-hit);
+  min-height: var(--icon-hit);
+}
+.fb-answer [role="group"] > div:first-child:has(button) {
+  height: auto;
+  min-height: var(--icon-hit);
+}
+.fb-answer [role="group"] > div:first-child:has(button) span { line-height: 1.5; }
+.fb-answer textarea { min-width: 0; line-height: 1.5; }
+.fb-answer [role="group"] button[aria-pressed] { min-height: 36px; }
+.fb-opinions .fb-page-note {
+  place-self: center;
+  margin-block: 24px;
+  --control-height-md: max(44px, 2.75rem);
+}
+.fb-page-note [role="dialog"] {
+  width: min(22rem, 100cqw, 100vw - 24px);
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.fb-page-note [role="radio"] { width: 44px; height: 44px; }
+.fb-page-note [role="radiogroup"] > [aria-hidden]::before {
+  width: min(100%, 48px);
+  height: 48px;
+}
+.fb-page-note [role="dialog"] > div:last-child { flex-wrap: wrap; }
+.fb-page-note [role="dialog"] > div:last-child > div { flex-basis: 6em; }
+.fb-page-note button[aria-keyshortcuts] { min-height: 44px; margin-left: auto; }
+.fb-receipt {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.fb-receipt:not(:empty) { margin-top: 12px; }
+@container feedback (width < 52rem) {
+  .fb-opinions { grid-template-columns: minmax(0, 1fr); }
+}

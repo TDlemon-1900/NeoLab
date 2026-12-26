@@ -83,7 +83,6 @@ function addConnectHugArms(parent) {
   makeArm(-1);
   makeArm(1);
   parent.add(arms);
-  return arms;
 }
 
 const roleData = [
@@ -98,24 +97,21 @@ const roleData = [
   pivot.position.copy(item.position);
   pivot.rotation.z = item.rotation;
   pivot.scale.setScalar(item.scale);
-  const showAccessory = true;
   const model = item.create({ palette: 'soda', accessory: true });
-  model.setPalette('soda');
-  model.setAccessoryVisible(showAccessory);
   const body = model.getObjectByName('Body');
   model.userData.semanticOwner = item.name;
   if (body) body.userData.semanticOwner = item.name;
   const accessory = model.getObjectByName('Accessory');
   if (accessory) accessory.userData.semanticOwner = item.name;
   pivot.add(model);
-  const hugArms = item.name === 'CONNECT' ? addConnectHugArms(pivot) : null;
+  if (item.name === 'CONNECT') addConnectHugArms(pivot);
   portrait.add(pivot);
   const label = document.createElement('div');
   label.className = 'role-label';
   label.dataset.role = item.name;
   label.innerHTML = `<span>${item.name}</span><small>${item.name === 'ACT' ? 'MAKE' : item.name === 'CONNECT' ? 'LINK' : 'SEE'}</small>`;
   stage.append(label);
-  return { ...item, model, body, hugArms, pivot, label, actionAt: -1, pressed: 0, layoutPosition: item.position.clone() };
+  return { ...item, model, pivot, label, actionAt: -1, pressed: 0 };
 });
 
 const pointer = { x: 0, y: 0, downX: 0, downY: 0, dragging: false };
@@ -140,7 +136,7 @@ function resize() {
   Object.assign(camera, { left: -width / (2 * unit), right: width / (2 * unit), top: height / (2 * unit), bottom: -height / (2 * unit) });
   camera.updateProjectionMatrix();
   roleData.forEach((item, index) => {
-    item.layoutPosition = vertical ? new T.Vector3(0, 1.24 - index * 1.28, 0.14 - index * 0.08) : item.position.clone();
+    item.layoutPosition = vertical ? new T.Vector3(0, 1.24 - index * 1.28, 0.14 - index * 0.08) : item.position;
   });
   positionLabels();
   schedule();
@@ -186,7 +182,6 @@ function draw(now) {
       item.model.pose({ blink, lift: breathe * 1.6, wave: 0, beat: item.name === 'THINK' ? Math.sin(elapsed * 1.9 + item.phase) * 0.03 : 0 });
     }
     item.pressed = T.MathUtils.damp(item.pressed, 0, 12, dt);
-    if (Math.abs(breathe) > 0.001) live = true;
   });
   if (groupActionAt >= 0 && roleData.every((item) => item.actionAt < 0)) groupActionAt = -1;
   positionLabels();
@@ -264,4 +259,3 @@ window.addEventListener('resize', resize);
 new ResizeObserver(resize).observe(stage);
 resize();
 reset();
-requestAnimationFrame(draw);

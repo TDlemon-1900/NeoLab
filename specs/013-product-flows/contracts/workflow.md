@@ -1,0 +1,3 @@
+# 演示接口
+
+workflow-model.ts 导出 Team = '测试组' | '平台组'、Start = 0 | 1 | 2 | 3、Flow、Action、createFlow(start:Start,now:number):Flow、applyFlow(flow:Flow,action:Action,now:number):Flow。Flow 有 step 0 授权、1 验证、2 发布、3 已发布可回滚、4 已回滚，team:Team、granted:boolean、version:2|3、events 由新至旧。事件含 id:string、at:number、actor、title、object、reason、result 字符串和 failed:boolean。Action 是 type 区分的联合，grant 携 team，revoke，verify 携 answer:'P1'|'P2'，publish 携 fail:boolean，rollback 携 reason:string 与 fail:boolean，recheck 从已回滚恢复待验证。只有第 3 步生效第 3 版。其他步骤生效第 2 版。已发布撤权后团队标识仍用于恢复目标。撤权后回滚返回待授权，其他回滚进入已回滚。非法或重复动作不改变状态。演示起点只标明初始快照，不能伪造之前的用户操作。验证样例为全员无法登录且无替代路径，正确答案 P1。演练只在本机，不对外请求。

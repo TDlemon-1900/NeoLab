@@ -1,0 +1,417 @@
+{
+  "registry": {
+    "3d-card": {
+      "url": "https://registry.collectui.pro/api/r/aceternity/3d-card.json",
+      "files": {
+        "src/components/ui/3d-card.tsx": "ec2f994a294aa81bb10d8a4a8512e1d9d90acdccf2fb1c8eadf83874c5be34e8"
+      }
+    },
+    "alert": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/alert.json",
+      "files": {
+        "src/components/arc/alert/alert.tsx": "ddcd481e2ebc6a1cbf6f053d6de1817d5dfd40b347e0bea561cc9fda2ea54950",
+        "src/components/arc/alert/alert.module.css": "f3c63701759a949dd669d44dd33bb105cfff4be0426ae0cb859b2609cea25c34"
+      }
+    },
+    "animated-counter": {
+      "url": "https://uiarc.dev/r/animated-counter.json",
+      "files": {
+        "src/components/arc/animated-counter/animated-counter.tsx": "ed35139a7dfb3a55c36385381ebaffc78e1faaa8e23a85556b0e2bb7827eff63",
+        "src/components/arc/animated-counter/animated-counter.module.css": "e1a68cce87159c3e2b243fa50c4faa1fb28f3bb34238746353d2b354c9263215"
+      }
+    },
+    "arc-foundation": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/arc-foundation.json",
+      "files": {
+        "src/components/arc/foundation.css": "2adb68a95015d72cecebb3e121a87dcf626bc17a729c5c3f8be9ab2e20846749"
+      }
+    },
+    "arc-motion-tokens": {
+      "url": "https://uiarc.dev/r/arc-motion-tokens.json",
+      "files": {
+        "src/components/arc/motion-tokens.ts": "cdb09cc20c104a0993a87c17300c14f0317b0e9f1ad6ef55e85c0b96cf92bf29",
+        "src/components/arc/lib/motion-tokens.ts": "fb44e9631174d42c6d3094f561a6428888463e39ecb7861104dc7eac3ea6a85f"
+      }
+    },
+    "avatar-group": {
+      "url": "https://uiarc.dev/r/avatar-group.json",
+      "files": {
+        "src/components/arc/avatar-group/avatar-group.tsx": "0ba8e8d439ffe37fc469e1532a702cd70fa618887869a8af3bf2e9295a6d7f2b",
+        "src/components/arc/avatar-group/avatar-group.module.css": "eac81ed189ac31eb4c5f6a54539a1a011a1f6b21d095bcfe7282981cdfaabc65"
+      }
+    },
+    "avatar": {
+      "url": "https://uiarc.dev/r/avatar.json",
+      "files": {
+        "src/components/arc/avatar/avatar.tsx": "9499e5ff33baba3d80270bb3199c88265864dfbd11450fdbb67317e20312b091",
+        "src/components/arc/avatar/avatar.module.css": "7a24bd77c83d3c14ac2c90905dc7d64eea7b60e8bf6eddd2e5d30dd6c96bd816",
+        "src/components/arc/lib/arc-provider.tsx": "c91889dfdb416c3c1cf852ebbb964b901d06ef150e214e0335d2682cb8563d39"
+      }
+    },
+    "badge": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/badge.json",
+      "files": {
+        "src/components/arc/badge/badge.tsx": "c0927a45e77f340acc01d24b7b95b6097f81a4f9c2ddf99c79fa9de75fbe60b2",
+        "src/components/arc/badge/badge.module.css": "31709106e0035932ef72eafc7a035c24e468d314e6bb64c5d65efe4df907718c"
+      }
+    },
+    "bar-chart": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/bar-chart.json",
+      "files": {
+        "src/components/arc/bar-chart/bar-chart.tsx": "cca5e519cc0ed8588f9a7e087c5e8b449a0960f8cc66e6d64544d336382d042e",
+        "src/components/arc/bar-chart/bar-chart.module.css": "e647e55f0622ff4f8f17d7890a987138d185aadb4bda1dd0ab83b456d48acd1c"
+      }
+    },
+    "button": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/button.json",
+      "files": {
+        "src/components/arc/button/button.tsx": "c531a0d3d7b7bd8c3df44b50ecf5e3c10d65c528ae529fa4e63ed968fdfe44f5",
+        "src/components/arc/button/button.module.css": "3577295f022f3ddd4de6039ad370cf3ff5d6eff5eb54e066efc9a16e15d35e8d"
+      }
+    },
+    "checkbox": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/checkbox.json",
+      "files": {
+        "src/components/arc/checkbox/checkbox.tsx": "4759251a0b2a83320cb4078e840f61481a23be0b38b9aa7c077c2e85e6dde00d",
+        "src/components/arc/checkbox/checkbox.module.css": "6cc8ae35edbd99dac2ea3768a6db0932429ecb06febab06e048a4b94974251b6"
+      }
+    },
+    "dialog": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/dialog.json",
+      "files": {
+        "src/components/arc/dialog/dialog.tsx": "eb84a7eb2ac864dc07f2825eab252eac78e9c6b889d0e9f00bf6b2b799975ade",
+        "src/components/arc/dialog/dialog.module.css": "cb60c25d2d4f7bed5d1dc555ca81d07a84da7d69399b4bad0ed04b9e4b588e2d"
+      }
+    },
+    "drawer": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/drawer.json",
+      "files": {
+        "src/components/arc/drawer/drawer.tsx": "eca310cb947c8da843f1128a77a2683c4e031519081da8c08d7ee405e5bbd87a",
+        "src/components/arc/drawer/drawer.module.css": "ce91cf08d4ce6c7cc1819f7c16746e1effe8818f7351c0eb924dd1130f0c2a7b"
+      }
+    },
+    "empty-state": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/empty-state.json",
+      "files": {
+        "src/components/arc/empty-state/empty-state.tsx": "e99e39c02b03e77738e8e8a69d12f24b6e9d5b3b66f12f1425cec32700fa69ef",
+        "src/components/arc/empty-state/empty-state.module.css": "e65e4c4b6e3bd31b8925cb6a5d58e8c4826ffca6efb100f786c70428f98afc1a"
+      }
+    },
+    "form-field": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/form-field.json",
+      "files": {
+        "src/components/arc/form-field/form-field.tsx": "284de5fdb75793bc9e153aebd8dbe3af733ea72e0378e2c2fda6af8ae94c017d",
+        "src/components/arc/form-field/form-field.module.css": "df92a6ebfab0ce81d0f1797e1107c301bb44033c51420148934d85291d625574"
+      }
+    },
+    "input": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/input.json",
+      "files": {
+        "src/components/arc/input/input.tsx": "16a4e761b51482e9c066f284a38171085e71ae390e4b26f9f0c18dd8af21c8f2",
+        "src/components/arc/input/input.module.css": "cc64d94399a39bb5e55c9b1dee2ef1101eab584a79eafcd19f097638121b79a1"
+      }
+    },
+    "line-chart": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/line-chart.json",
+      "files": {
+        "src/components/arc/line-chart/line-chart.tsx": "f05816e33d5d7b323e2cf63d16863919f9c4b633ba6bdef99dc45c85d0da59ed",
+        "src/components/arc/line-chart/line-chart.module.css": "6ab0971d5471b39ea9b03a78fefb8bb4f641326160299943a2983b72133dfb55"
+      }
+    },
+    "progress": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/progress.json",
+      "files": {
+        "src/components/arc/progress/progress.tsx": "9e24946db979cda70bccdd5f394dc96f815469e2c8a6a8a10aee32b8dc179498",
+        "src/components/arc/progress/progress.module.css": "86a380feb35b583bcad3428121b24f63121a0622354fdb7ef887ab589be374ed"
+      }
+    },
+    "radio-group": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/radio-group.json",
+      "files": {
+        "src/components/arc/radio-group/radio-group.tsx": "b64932d460b1366d5bd057af9bb372003380da8afb3ec306754fafa025d8a3eb",
+        "src/components/arc/radio-group/radio-group.module.css": "1a6c868dc30c8a96b01e429d55a588d751b5aafb9ead9b7ee353c7977318b895"
+      }
+    },
+    "search-field": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/search-field.json",
+      "files": {
+        "src/components/arc/search-field/search-field.tsx": "d93a8d0778c83d33793bf3fe7e5b206a5d0c6e50948b83f39777b89899392d93",
+        "src/components/arc/search-field/search-field.module.css": "dc59699fe5bcb7415ccb89ed86ae0add2e8199b4ac1066439ec8402d4ca5d962"
+      }
+    },
+    "segmented-control": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/segmented-control.json",
+      "files": {
+        "src/components/arc/segmented-control/segmented-control.tsx": "80b288f4161a0e3a58c81476fd33c0e5ea38534c9f664f9cf30feee15e1b5fd6",
+        "src/components/arc/segmented-control/segmented-control.module.css": "bb613ac35d49309c4e5ddd708997474641440d56c47f2a500eed21b35c83e52f"
+      }
+    },
+    "select": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/select.json",
+      "files": {
+        "src/components/arc/select/select.tsx": "673dc0c887a255c87bfbabd1835606d87cfbf59ed6fd4909a28038f00f673eaa",
+        "src/components/arc/select/select.module.css": "44a91666dec37e5547bcb177a8819eb3a54296fa866d795842cf3ae40b6a19f7"
+      }
+    },
+    "sidebar-rail": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/sidebar-rail.json",
+      "files": {
+        "src/components/arc/blocks/sidebar-rail/sidebar-rail.tsx": "3b40f62fd4d08a6cb4d7cc2204ff427e42c160db6861422f9303c535c08d56db",
+        "src/components/arc/blocks/sidebar-rail/sidebar-rail.module.css": "e3dee7499bba7148f80fb71d2d50b199fccc7a138246ee406a4672e43935bad9"
+      }
+    },
+    "skeleton": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/skeleton.json",
+      "files": {
+        "src/components/arc/skeleton/skeleton.tsx": "73b97715698fa54f6f0eaeefb6a8d795977297dd998439d1e595361e5da6d3b5",
+        "src/components/arc/skeleton/skeleton.module.css": "b994730552d3a5f1f736d5f5c5e717cc5ace5e56ed0bf14896353c31c2a841db"
+      }
+    },
+    "slider": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/slider.json",
+      "files": {
+        "src/components/arc/slider/slider.tsx": "4f460de666d2fb4cc7417abbbad69f3aab01afca41dafd5a4b5453fcc2506e0a",
+        "src/components/arc/slider/slider.module.css": "d87a96b49a67a497450e89593f94abf65a9767d8b44156791d29d0547e3316d0"
+      }
+    },
+    "switch": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/switch.json",
+      "files": {
+        "src/components/arc/switch/switch.tsx": "e8a4fa5782ceb350fbd84289b1fb1c4609e7b54e28a4e397ecb75f16d6d830f4",
+        "src/components/arc/switch/switch.module.css": "3793e7ee1a4c2db46fce615c3fd76212c3c78ea005e23ae07c24b53453c1b6f7"
+      }
+    },
+    "tooltip": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/tooltip.json",
+      "files": {
+        "src/components/arc/tooltip/tooltip.tsx": "25ad5ea2b707da617e055f0c2fd9bcf8776775ad658e67f3e9176f3030855f9b",
+        "src/components/arc/tooltip/tooltip.module.css": "a6126eda83bbbc1164018ad9df811f437098167077ca493ec5c06538e7f901f4"
+      }
+    },
+    "activity-heatmap": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/activity-heatmap.json",
+      "files": {
+        "src/components/arc/activity-heatmap/activity-heatmap.tsx": "ea62e28e7b28afda27ae21dc44853df2b42d3f94f312af4cb4aad17823d22229",
+        "src/components/arc/activity-heatmap/activity-heatmap.module.css": "6eb4980d7879fdb9e7a63c3be92807166d6ace950537c3054b12b663253e7e55"
+      }
+    },
+    "calendar": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/calendar.json",
+      "files": {
+        "src/components/arc/calendar/calendar.tsx": "5294ecee122ca8edbb231056506563c0dac4b3e9237841299c22c505d6ae4e51",
+        "src/components/arc/lib/use-today.ts": "069a833b34cb103040013346c07ad453d235da1096ea011d2c50bd148029a3af",
+        "src/components/arc/calendar/calendar.module.css": "5b3c6e2e85e6db7ab6e6f16022506ad903faa4f05ef43ccb6d682636dd41c5c7"
+      }
+    },
+    "data-grid": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/data-grid.json",
+      "files": {
+        "src/components/arc/data-grid/data-grid.tsx": "6fed7f296cfd820b7ce182831a992ca2bcfc653ca123cd0f25f507bede5db4e6",
+        "src/components/arc/data-grid/data-grid-menus.tsx": "e24bbf8c9a670c731f3456f53699075807f6c662a9db5e557b8a91e1e016ebed",
+        "src/components/arc/data-grid/data-grid.module.css": "4ff3c4403a0847fc3231da99bba4a54dec7e11d07a3ed624001d7aa0a1796e03",
+        "src/components/arc/data-grid/data-grid-model.ts": "a23d25d0eb762aebaba4b7d44c9efc8bbbce3d78d1e691131a34d6b19c485097",
+        "src/components/arc/lib/clamp.ts": "c463c5cb534196d76df23d3d3470dca7604f759ead92cc5eb85cbf6f841d948c",
+        "src/components/arc/lib/use-copy-feedback.ts": "176429f080b59a2a37a8211a2a7fc29a49d350a66601a69ee359ee3ea4836202",
+        "src/components/arc/data-grid/data-grid-xlsx.ts": "2199e72a5d39eebd15462ba8b5a24c3f72e6506d9629fa57d3a670cc67d5864f"
+      }
+    },
+    "date-range-picker": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/date-range-picker.json",
+      "files": {
+        "src/components/arc/date-range-picker/date-range-picker.tsx": "8b2c50ac3526fbb5cfa831365ca160d88a9d48e710c805f599e97ff450a5f33e",
+        "src/components/arc/lib/use-today.ts": "069a833b34cb103040013346c07ad453d235da1096ea011d2c50bd148029a3af",
+        "src/components/arc/date-range-picker/date-range-picker.module.css": "747784fbfc6dc0cf7e9aaa71217424cb3af380fdad58f6e670a07c5fc544ae52"
+      }
+    },
+    "donut-chart": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/donut-chart.json",
+      "files": {
+        "src/components/arc/donut-chart/donut-chart.tsx": "485514e2ce0038481b533457684b1a422a3cb8392f58a9710724aa30cd19f459",
+        "src/components/arc/donut-chart/donut-chart.module.css": "bfd5bb52ff46a7f17ae22976169c31d7994d94c6e2cc92f28361fc393ec4ff81"
+      }
+    },
+    "filter-toolbar": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/filter-toolbar.json",
+      "files": {
+        "src/components/arc/filter-toolbar/filter-toolbar.tsx": "b7bede1766143b64ee580f0609e163ab4e3bc39d828b0b7b4fca6229ecb6e290",
+        "src/components/arc/filter-toolbar/filter-toolbar.module.css": "b24254c41e9113d0765773381a17c7eca246ed533bcb0c6e711d25e34746b250"
+      }
+    },
+    "metric-card": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/metric-card.json",
+      "files": {
+        "src/components/arc/metric-card/metric-card.tsx": "ac550e49b6e9f680f32a694dd27cb42597795465d4709f2418230fbbde865906",
+        "src/components/arc/metric-card/metric-card.module.css": "733ad2b10292f583f11a7b4e21c09b0d9334bfff15c8abb52baab965dc851235"
+      }
+    },
+    "pagination": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pagination.json",
+      "files": {
+        "src/components/arc/pagination/pagination.tsx": "c687e93ea563bd39d470dda1ba8b9ef9ad0b8132fc1593eb8361f3641d955a7e",
+        "src/components/arc/pagination/pagination.module.css": "e38f1a1d96317017d3756cd181861cbf6f9e47c9c842f71d99d1098cc2d56cae"
+      }
+    },
+    "sortable-data-table": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/sortable-data-table.json",
+      "files": {
+        "src/components/arc/sortable-data-table/sortable-data-table.tsx": "90350cd5d18abdd5fced97289482604fb48f2dfcf61ce82168697d7cef51e085",
+        "src/components/arc/sortable-data-table/sortable-data-table.module.css": "4597ee88e83d12cc8cbc04e1f29816f486bff31675ec57478ec30d70f2b3f62f"
+      }
+    },
+    "action-button": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/action-button.json",
+      "files": {
+        "src/components/arc/action-button/action-button.tsx": "c37728f62740ffe497d9398bfbf745bab4624651a9aca2306ea5267c5dbd3f8a",
+        "src/components/arc/action-button/action-button.module.css": "f3db93c39bfa2a02eecc52c23c13f332f841c5889a90dcfd341ffc0f54410d12"
+      }
+    },
+    "copy-button": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/copy-button.json",
+      "files": {
+        "src/components/arc/copy-button/copy-button.tsx": "722937e7d591a2ee8cf61413a091b2e35d478bde879528dfad14aba40e61448a",
+        "src/components/arc/copy-button/copy-button.module.css": "833ce5050970e5c298f545cfa6cf457dabad022822fa5e518e4431cf36446080",
+        "src/components/arc/lib/use-copy-feedback.ts": "176429f080b59a2a37a8211a2a7fc29a49d350a66601a69ee359ee3ea4836202"
+      }
+    },
+    "feedback-morph": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/feedback-morph.json",
+      "files": {
+        "src/components/arc/feedback-morph/feedback-morph.tsx": "dae95b264feb02152cf419e5cf17e72ad136281e16efd54d9dda5fe8396c778b",
+        "src/components/arc/feedback-morph/feedback-morph.module.css": "425ec5daa82dbeb3a1a9452d167bb987a3b90a55f26da2a75fb8131d08d858ab"
+      }
+    },
+    "notification-center": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/notification-center.json",
+      "files": {
+        "src/components/arc/notification-center/notification-center.tsx": "583242480437079076835984af9ebf2cbcd1f880ed49f3c565fa17ff40c34f0b",
+        "src/components/arc/notification-center/notification-center.module.css": "4411f6909360d67898017f266305e38e8a552f219cf5c33cf43b5bb6b872b7c9"
+      }
+    },
+    "response-feedback": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/response-feedback.json",
+      "files": {
+        "src/components/arc/response-feedback/response-feedback.tsx": "2f277e88d9346209e483c3b2b0b5231175aafd6e4dcdf98cd72c257cef630f62",
+        "src/components/arc/response-feedback/response-feedback.module.css": "c4a87f3fe9f55de048f6ebf83e2e185ac7d4b72338004a985dcdb34dd80f525b",
+        "src/components/arc/response-feedback/response-feedback-marks.tsx": "8e65dee7d9a230a48423323d0d8ba7748ed70a21e8fc4204d852474fc1b4d431"
+      }
+    },
+    "toast-stack": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/toast-stack.json",
+      "files": {
+        "src/components/arc/toast-stack/toast-stack.tsx": "31b0e0e26bdf6de18c77466f2aec5601107b6a27bbb05a8aab9ca44798fd3694",
+        "src/components/arc/toast-stack/toast-stack.module.css": "e62078efb9727b30229a8581c7868ec1b79f9d16ff144d8f3b3c3b1665eb654b"
+      }
+    },
+    "undo-toast": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/undo-toast.json",
+      "files": {
+        "src/components/arc/undo-toast/undo-toast.tsx": "afde8227ff0ccf5c5a0fedbeceb94358fe03ef2b638142f335bfc64aaab97bcf",
+        "src/components/arc/undo-toast/undo-toast.module.css": "c893d331eecc929fb0b9466a667e8abf11ce631d02946655873c7e6b5d2ac434"
+      }
+    },
+    "breadcrumb": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/breadcrumb.json",
+      "files": {
+        "src/components/arc/breadcrumb/breadcrumb.tsx": "e2431ed423d9cfd98286bab07054ac4cdf0e04c33eb5bbc79faed69010109f28",
+        "src/components/arc/breadcrumb/breadcrumb.module.css": "e6357d15da3a9e2726016664fe2bcee0523a47f6c62eb0b9793c44407436ee19",
+        "src/components/arc/lib/arc-provider.tsx": "bcc7358163968a9508d81586134bf8d921d75783033182f81ca9015985815884"
+      },
+      "reuse": {
+        "src/components/arc/lib/arc-provider.tsx": "avatar"
+      }
+    },
+    "code-block": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/code-block.json",
+      "files": {
+        "src/components/arc/code-block/code-block.tsx": "af1c47e8f90e1287c4f26c30354250746809ddb97a3a4a30f8d83f0260c59379",
+        "src/components/arc/code-block/code-block.module.css": "a6e2fffba4478ce0d470ee52f138ed52a12b7be25925ddcff4269e2381b5f2b1"
+      }
+    },
+    "command-palette": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/command-palette.json",
+      "files": {
+        "src/components/arc/command-palette/command-palette.tsx": "2a4424a29e69b72066c50d06c4a177b6863b85676420e796e839afc9c039b888",
+        "src/components/arc/command-palette/command-palette.module.css": "13a235414cd3af2e4c4b435dafc0fc2d68df17f8611bf5cf52c9eeb486181f19"
+      }
+    },
+    "docs-sidebar": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/docs-sidebar.json",
+      "files": {
+        "src/components/arc/blocks/docs-sidebar/docs-sidebar.tsx": "a0547f1ae7078eac5baa26d5aa3a8c56291a0bb075cb48c05ad84d608ae5b8ad",
+        "src/components/arc/blocks/docs-sidebar/docs-sidebar.module.css": "de2af08aa985516c1f4d169f93cae8d442d26902b2ea8a54a36543747a143c8f"
+      }
+    },
+    "dropdown-menu": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/dropdown-menu.json",
+      "files": {
+        "src/components/arc/dropdown-menu/dropdown-menu.tsx": "cd24b2d7d2aeda797c836698aa0d10a542d1950556fce6e940356f97e2fbeead",
+        "src/components/arc/dropdown-menu/dropdown-menu.module.css": "62d84ac6b8f6752fc80f00771eef7ac86fd774a34a0ad8e438a16343b6ea9545"
+      }
+    },
+    "liquid-tab-bar": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/liquid-tab-bar.json",
+      "files": {
+        "src/components/arc/liquid-tab-bar/liquid-tab-bar.tsx": "48a8105a5e9aeac37f914f18bd57951f73465a7eb2c243b3aabafc3e0054f035",
+        "src/components/arc/liquid-tab-bar/liquid-tab-bar.module.css": "20449905b1d3da6d24d7b4a252a12f7fe4da387f8650ab5db5031e7b6529e4a2"
+      }
+    },
+    "tabs": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/tabs.json",
+      "files": {
+        "src/components/arc/tabs/tabs.tsx": "c37859cd1549cd44ca59d4e33e31fe18248919cc870d578439035c687716c7f9",
+        "src/components/arc/tabs/tabs.module.css": "573e4a572e884b5f184efe731f2955341bb56f7ff640d2d01e3a409456ce4469"
+      }
+    },
+    "tree-view": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/tree-view.json",
+      "files": {
+        "src/components/arc/tree-view/tree-view.tsx": "f7233c6349a4d9fb232860458dd89ca29dea8f85bd063eca511068e34d4e5774",
+        "src/components/arc/tree-view/tree-view.module.css": "6b8917e2411181874d1efc760fbd3904cfbfc46732771e12c847d0305f3c6897"
+      }
+    },
+    "radio-cards": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/radio-cards.json",
+      "files": {
+        "src/components/arc/radio-cards/radio-cards.tsx": "6c4e726871ba4e6ea90c0d4fe634a2b0bcecab1500a32bfa2574c7c5dce8c72a",
+        "src/components/arc/radio-cards/radio-cards.module.css": "5f6e5cd90a57fd7c31f301d6c1a9172b3386b2e4afdd0526573c4736836eca7a"
+      }
+    },
+    "release-readiness": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/release-readiness.json",
+      "files": {
+        "src/components/arc/blocks/release-readiness/release-readiness.tsx": "7d9d45afc576196980be3c79f6946cf61ba918600a9769066909d6d286c2f132",
+        "src/components/arc/blocks/release-readiness/release-readiness.module.css": "9d300727b3c908938fd19c4efe8bca95c03af5481eff37f53b4549be25aa3e30",
+        "src/components/arc/lib/media.ts": "84c9244304b9e494d3904f73c07fb057268797ccacef3046933ae6d0e9b187e0"
+      }
+    },
+    "slide-to-confirm": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/pro/slide-to-confirm.json",
+      "files": {
+        "src/components/arc/slide-to-confirm/slide-to-confirm.tsx": "380fe1fb752b5fdf626ed7e0584010a9038de04e23912abaf2ab0a287e4240ef",
+        "src/components/arc/slide-to-confirm/slide-to-confirm.module.css": "0e5f0b40cfea0999b6b3b7c06a828fc7e1ca5078d2b79c74eef3be98cc55d994"
+      }
+    },
+    "stepper": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/stepper.json",
+      "files": {
+        "src/components/arc/stepper/stepper.tsx": "7b4034915b0902b16e6dd2e54dfae4ce40fd9b2d4fd09e736f9e196d97fc6c17",
+        "src/components/arc/stepper/stepper.module.css": "47811ffd94d4cdc309610f488ad89e1ce8a8a4555e553d80c4c5b5e63aa6fa93"
+      }
+    },
+    "timeline": {
+      "url": "https://registry.collectui.pro/api/r/uiarc/timeline.json",
+      "files": {
+        "src/components/arc/timeline/timeline.tsx": "4e23d855876268c42ca30e11b6b24bd7a385eef554da8530fc6293f70dce1245",
+        "src/components/arc/timeline/timeline.module.css": "34712f6b90d29cbc326f1115ee2588d330d729f63d661d7c2c80432b3585115c"
+      }
+    }
+  },
+  "portraitBaseUrl": "https://uiarc.dev/media/",
+  "portraits": {
+    "people/ava-mitchell.svg": "3013dfbceab860058d8253032ffe00ce23b01229bc051c3acf97557d8f9774bd",
+    "people/emma-collins.svg": "90cd3269e6d30d0df4bde14f1ecabdde6fd2c30fe471b572b70eaa530674e9af",
+    "people/jasmine-brooks.svg": "5d3f182001d14303ab47a792102679d82bd0d7b4d506376ebf61f1109c1cdfc6",
+    "people/marcus-johnson.svg": "ae475ae4ee792bc8b9ed0ac93dbebbd4ca928f723d536c31d190182b710c5d90",
+    "people/sofia-ramirez.svg": "ae6495da6b97cdf9abd109d8757d32270cd15b59b2bde22f3e30ecb31cf373fa"
+  }
+}

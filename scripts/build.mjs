@@ -14,17 +14,16 @@ async function bundle() {
     legalComments: 'inline',
   });
   let html = await readFile('index.html', 'utf8');
-  for (const [file, mime] of [
-    ['wordmark-allo-trio-flat.svg', 'svg+xml'],
-    ['trio.png', 'png'],
+  for (const [path, mime] of [
+    ['brand/logo/NeoLab-Group-Hug-Logo.png', 'image/png'],
+    ['brand/logo/NeoLab-Allo.svg', 'image/svg+xml'],
+    ['reference/trio.png', 'image/png'],
+    ['reference/AlloVariable.woff2', 'font/woff2'],
   ]) {
-    const path = 'reference/' + file;
-    html = html.replace(
-      path,
-      'data:image/' + mime + ';base64,' + (await readFile(path)).toString('base64'),
-    );
+    if (!html.includes(path)) throw new Error(`index.html 未引用待嵌入的资源：${path}`);
+    const data = await readFile(path, 'base64');
+    html = html.replaceAll(path, `data:${mime};base64,${data}`);
   }
-  html = html.replace('reference/AlloVariable.woff2', 'data:font/woff2;base64,' + (await readFile('reference/AlloVariable.woff2')).toString('base64'));
   return html.replace(
     '<script type="module" src="./src/studio.js"></script>',
     () => '<script>' + outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + '</script>',

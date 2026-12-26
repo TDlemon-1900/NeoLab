@@ -2,6 +2,12 @@
 
 NeoLab 的 ACT、CONNECT、THINK 三角色互动预览与品牌素材工作区。
 
+## 项目规范
+
+[Spec-Kit 项目宪章](.specify/memory/constitution.md) 规定项目原则、业务边界与交付流程。[AGENTS.md](AGENTS.md) 是 Codex 读取入口，规定编码、测试、沟通、实施和开源复用要求。[设计规范](DESIGN.md) 汇总品牌、界面与交互细节。
+
+功能开发使用 [GitHub Spec-Kit 原生工作流](.specify/workflows/speckit/workflow.yml)和随项目安装的 Codex 技能。规格、方案和任务保存在 [specs/](specs/README.md)。
+
 ## 入口
 
 - `index.html` 是主互动预览。支持角色筛选、拖拽旋转、缩放、漂浮、配饰开关、配色切换和 GLB 导出。
@@ -14,7 +20,6 @@ NeoLab 的 ACT、CONNECT、THINK 三角色互动预览与品牌素材工作区�
 
 ```bash
 npm install
-npm test
 npm run build
 npm run dev
 ```

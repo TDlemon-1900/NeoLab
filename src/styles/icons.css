@@ -1,0 +1,43 @@
+:root {
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-stroke: 1.75;
+  --icon-gap: 8px;
+  --icon-hit: 44px;
+}
+
+.neo-icon {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neo-icon[data-size="16"] {
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+}
+
+.neo-icon[data-size="24"] {
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+}
+
+.neo-icon-label, .neo-icon-button {
+  display: inline-flex;
+  gap: var(--icon-gap);
+  align-items: center;
+}
+
+.neo-icon-button {
+  justify-content: center;
+  min-inline-size: var(--icon-hit);
+  min-block-size: var(--icon-hit);
+}

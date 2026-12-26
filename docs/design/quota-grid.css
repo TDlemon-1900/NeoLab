@@ -1,0 +1,27 @@
+#quota-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-3);
+}
+#quota-grid > button { justify-self: start; }
+#quota-grid > p, #quota-grid > footer p {
+  font: var(--type-label);
+  font-weight: 400;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+#quota-grid > p[role=alert] { color: var(--danger); }
+#quota-grid > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+#quota-total {
+  font: var(--type-card);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  margin-inline-start: auto;
+}
