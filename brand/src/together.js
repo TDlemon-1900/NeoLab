@@ -106,12 +106,7 @@ const roleData = [
   pivot.add(model);
   if (item.name === 'CONNECT') addConnectHugArms(pivot);
   portrait.add(pivot);
-  const label = document.createElement('div');
-  label.className = 'role-label';
-  label.dataset.role = item.name;
-  label.innerHTML = `<span>${item.name}</span><small>${item.name === 'ACT' ? 'MAKE' : item.name === 'CONNECT' ? 'LINK' : 'SEE'}</small>`;
-  stage.append(label);
-  return { ...item, model, pivot, label, actionAt: -1, pressed: 0 };
+  return { ...item, model, pivot, actionAt: -1, pressed: 0 };
 });
 
 const pointer = { x: 0, y: 0, downX: 0, downY: 0, dragging: false };
@@ -138,19 +133,9 @@ function resize() {
   roleData.forEach((item, index) => {
     item.layoutPosition = vertical ? new T.Vector3(0, 1.24 - index * 1.28, 0.14 - index * 0.08) : item.position;
   });
-  positionLabels();
   schedule();
 }
 
-function positionLabels() {
-  roleData.forEach((item) => {
-    const p = item.layoutPosition.clone();
-    p.y -= 1.25;
-    p.project(camera);
-    item.label.style.left = `${(p.x * 0.5 + 0.5) * width}px`;
-    item.label.style.top = `${(-p.y * 0.5 + 0.5) * height}px`;
-  });
-}
 function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
 function setStatus(text) { status.textContent = text; }
 
@@ -184,7 +169,6 @@ function draw(now) {
     item.pressed = T.MathUtils.damp(item.pressed, 0, 12, dt);
   });
   if (groupActionAt >= 0 && roleData.every((item) => item.actionAt < 0)) groupActionAt = -1;
-  positionLabels();
   renderShadowPass(width, height, unit, 0.20);
   if (live) schedule();
 }

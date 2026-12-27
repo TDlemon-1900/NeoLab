@@ -19,6 +19,6 @@
 
 ## 复用与验证
 
-独立设计稿在组件交互与工作台之间挂载 [MotionShowcase](motion-showcase.tsx)，传入当前 `density`，在章节导航加入 `#motion`。[配套样式](motion-showcase.css) 沿用主题和 Arc Foundation。品牌区仍使用 Aceternity UI，工作台保留 Arc Pro 侧栏。动画使用现有 Motion、Arc 令牌、CSS 过渡与浏览器原生动画。滑杆、柱图与进度条改用[注册表原件](component-sources.md)。动效示例不改动导出的配色和排版变量。
+独立设计稿在组件交互与工作台之间挂载 [MotionShowcase](../../brand/design/motion-showcase.tsx)，传入当前 `density`，在章节导航加入 `#motion`。[配套样式](../../brand/design/motion-showcase.css) 沿用主题和 Arc Foundation。品牌区仍使用 Aceternity UI，工作台保留 Arc Pro 侧栏。动画使用现有 Motion、Arc 令牌、CSS 过渡与浏览器原生动画。滑杆、柱图与进度条改用[注册表原件](component-sources.md)。动效示例不改动导出的配色和排版变量。
 
-离线打开 `dist/NeoLab-Design-System.html` 的「动效系统」。用键盘或触控复查快速改选、面板反向和取消后重试，并在动画中途开启系统减少动态效果。
+离线打开 `brand/dist/NeoLab-Design-System.html` 的「动效系统」。用键盘或触控复查快速改选、面板反向和取消后重试，并在动画中途开启系统减少动态效果。

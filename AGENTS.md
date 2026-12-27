@@ -3,7 +3,7 @@
 按任务查阅相关章节，已核实且未变化的内容直接复用。
 
 - 项目边界、架构决策和交付流程见 [Spec-Kit 项目宪章](.specify/memory/constitution.md)。
-- 品牌、界面、组件和交互见 [设计规范](DESIGN.md)。Landing Page 使用 Aceternity UI，Dashboard 使用 Arc UI 与 Arc Pro。只加载与任务相关的组件库技能，局部修改无需执行整页设计流程。
+- 品牌、界面、组件和交互见 [设计规范](docs/DESIGN.md)。Landing Page 使用 Aceternity UI，Dashboard 使用 Arc UI 与 Arc Pro。只加载与任务相关的组件库技能，局部修改无需执行整页设计流程。
 
 ## 编码与沟通规范
 

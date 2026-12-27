@@ -6,7 +6,7 @@ NeoLab 设计稿 v1.10 参考 [Kiro 首页](https://kiro.dev/) 产品展示区�
 
 - 从首屏往下看或点击导航第一项。默认展示 Arc Pro 的 Northline 英文示例。选择「NeoLab 定制」可体验中文业务流程，再切回原版会保留刚才打开的页面。
 - 宽屏左侧可选「自适应」「平板」「手机」。后两者将内容宽度限制在 690 和 390 CSS 像素以内。它们只改变可用空间，不模拟设备或触控。屏幕变窄时，工具移到上方，空间不足时隐藏，手机上去掉外层留白和装饰框。
-- [展示外层](workspace-example.tsx) 使用 Arc 的 SegmentedControl 和 Button。ArcProvider 将头像映射到离线资源。[原版组件](component-sources.md) 保留宽度上限 1080 px 和高度 640 px。页面不缩放视图，不重写侧栏断点。
+- [展示外层](../../brand/design/workspace-example.tsx) 使用 Arc 的 SegmentedControl 和 Button。ArcProvider 将头像映射到离线资源。[原版组件](component-sources.md) 保留宽度上限 1080 px 和高度 640 px。页面不缩放视图，不重写侧栏断点。
 
 | 原版容器内宽 | 导航行为 |
 | --- | --- |
@@ -23,4 +23,4 @@ NeoLab 设计稿 v1.10 参考 [Kiro 首页](https://kiro.dev/) 产品展示区�
 
 ## 复用与验收
 
-[页面样式](visual-finish.css) 在独立设计稿的基础样式后引入。入口把工作台挂载到品牌之后，仍与下方的[交互示例](interactions.md)共享复核结果。主项目构建仅生成角色预览。见[本机核验步骤](../../specs/011-native-workspace/quickstart.md)。
+[页面样式](../../brand/design/visual-finish.css) 在独立设计稿的基础样式后引入。入口把工作台挂载到品牌之后，仍与下方的[交互示例](interactions.md)共享复核结果。主项目构建仅生成角色预览。见[本机核验步骤](../../specs/011-native-workspace/quickstart.md)。

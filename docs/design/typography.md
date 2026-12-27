@@ -2,7 +2,7 @@
 
 在品牌页先看懂一句主张，进入工作台后快速分辨名称、状态和操作，在知识库里连续阅读。三种任务共用一套字阶，选用不同的行宽与间距。
 
-依据 [Cuvii《字体排版》](https://cuvii.dev/notes/zh/typography/) 中的层级、行宽、版面灰度、断行、字体选择、中英混排与字体加载方法。下表是 NeoLab 的设计取值。使用 [共享 CSS](../../src/styles/typography.css)，验收见 [002 排版优化](../../specs/002-refine-typography/quickstart.md)。
+依据 [Cuvii《字体排版》](https://cuvii.dev/notes/zh/typography/) 中的层级、行宽、版面灰度、断行、字体选择、中英混排与字体加载方法。下表是 NeoLab 的设计取值。使用 [共享 CSS](../../brand/design/typography.css)，验收见 [002 排版优化](../../specs/002-refine-typography/quickstart.md)。
 
 ## 先用距离分组
 
@@ -40,7 +40,7 @@
 
 ## 接入与字体加载
 
-在 Arc Foundation 后加载 `src/styles/typography.css`，按用途使用变量与类。全局字族、字号变量供页面选用，正文规则只作用于指定区域。示例中的字阶通过页面样式绑定。
+在 Arc Foundation 后加载 `brand/design/typography.css`，按用途使用变量与类。全局字族、字号变量供页面选用，正文规则只作用于指定区域。示例中的字阶通过页面样式绑定。
 
 ```html
 <article class="neo-prose" lang="zh-CN">
@@ -64,4 +64,4 @@ Allo 用于字标。英文大标题使用 Geist，界面正文与数字使用 In
 
 用实际任务内容检查正文灰度与行尾，尤其是短语、标点、I / l / 1、版本号、英文降部和数字单位。检查亮暗主题、320 px 手机、640 px 断点两侧、宽屏与放大阅读。若组件尺寸与文字发生冲突，优先让内容换行或改变布局，记录仍被裁切的样例。阅读示例中的文件大小和版本号仅用于试排。
 
-本地设计评审包位于 `dist/NeoLab-Design-System.html`。在「阅读示例」切换「对照」和「优化后」，用同一份文字对比行宽、分组和断行。它是独立导出的 HTML，随设计稿交付，未纳入三角色模型的构建流程。
+本地设计评审包位于 `brand/dist/NeoLab-Design-System.html`。在「阅读示例」切换「对照」和「优化后」，用同一份文字对比行宽、分组和断行。它是独立导出的 HTML，随设计稿交付，未纳入三角色模型的构建流程。

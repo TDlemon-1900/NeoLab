@@ -6,7 +6,7 @@
 
 ## 自动验证
 
-- SC-001 核对 27 项注册表回执与 53 个实际构建的组件源码、依赖及样式文件，均字节一致。23 项来自所指定的 CollectUI 地址，4 项来自 SidebarRail 声明的官方依赖地址。另有 5 个引用的头像已内嵌。详见 [可读说明](../../docs/design/component-sources.md) 及[逐文件清单](../../docs/design/component-sources.json)。
+- SC-001 核对 27 项注册表回执与 53 个实际构建的组件源码、依赖及样式文件，均字节一致。23 项来自所指定的 CollectUI 地址，4 项来自 SidebarRail 声明的官方依赖地址。另有 5 个引用的头像已内嵌。详见 [可读说明](../../docs/design/component-sources.md) 及[逐文件清单](../../brand/design/component-sources.json)。
 - SC-002 恢复 3D Card 原件，消除旧稿 13 条组件重定向及 Input 的本地导入改写、Button CSS 注释差异。Slider、BarChart、Progress 和原版 SidebarRail 均进入本次构建。中文工作台 Demo.tsx 单独保留为定制实现。
 - SC-003 35 项测试通过，独立构建通过 TypeScript、Vite、离线资产、颜色对比、密钥标记和 SHA-256 检查。三种反例均触发失败，涵盖漏打包 Slider、未知模块与临时副本内 Slider 多出一个字节。未改主项目依赖。
 - 交付单文件为 6,705,196 字节，SHA-256 为 `c5678556dee929e44fdabb2031e43ccd17a8047388297b34e86ffa4aa58523e9`。独立构建、项目交付物和本地可视化预览逐字节一致。

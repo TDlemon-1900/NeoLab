@@ -1,6 +1,6 @@
 # 空间、布局与材质
 
-在 `dist/NeoLab-Design-System.html` 打开「空间布局」或「材质层级」。两处密度控件联动，也影响品牌首屏后的工作台。选择「舒适」后，在相同宽度下比较图表与列表，再关闭栅格看实际阅读效果。数据均为示例，运行结束和业务采纳分别展示。
+在 `brand/dist/NeoLab-Design-System.html` 打开「空间布局」或「材质层级」。两处密度控件联动，也影响品牌首屏后的工作台。选择「舒适」后，在相同宽度下比较图表与列表，再关闭栅格看实际阅读效果。数据均为示例，运行结束和业务采纳分别展示。
 
 ## 间距与密度
 
@@ -36,6 +36,6 @@
 
 ## 组件复用与交付
 
-[展示组件](layout-showcase.tsx) 与 [同名样式](layout-showcase.css) 运行在独立 React 样稿中。页面沿用 Aceternity 的品牌插图和 Arc Pro 的侧栏，示例使用 Arc 的 Segmented Control、Line Chart、Badge、Button、Dialog。先加载 Arc Foundation 和项目的色彩、[排版](../../src/styles/typography.css) 与[图标](../../src/styles/icons.css)变量。父级传入 `density`、`onDensity` 和当前主题的 `dark` 标志，工作台使用相同的密度设置。
+[展示组件](../../brand/design/layout-showcase.tsx) 与 [同名样式](../../brand/design/layout-showcase.css) 运行在独立 React 样稿中。页面沿用 Aceternity 的品牌插图和 Arc Pro 的侧栏，示例使用 Arc 的 Segmented Control、Line Chart、Badge、Button、Dialog。先加载 Arc Foundation 和项目的色彩、[排版](../../brand/design/typography.css) 与[图标](../../brand/design/icons.css)变量。父级传入 `density`、`onDensity` 和当前主题的 `dark` 标志，工作台使用相同的密度设置。
 
-在离线稿点击「导出 CSS」，将 `layoutTokens()` 返回的当前间距、圆角和两种主题的浮层阴影追加到原有导出内容。这个函数读取单文件内嵌样式。下载内容不含字体、组件实现和业务数据。角色预览的 `npm run build` 仍单独生成 `dist/NeoLab.html`。
+在离线稿点击「导出 CSS」，将 `layoutTokens()` 返回的当前间距、圆角和两种主题的浮层阴影追加到原有导出内容。这个函数读取单文件内嵌样式。下载内容不含字体、组件实现和业务数据。角色预览的 `npm --prefix brand run build` 仍单独生成 `brand/dist/NeoLab.html`。

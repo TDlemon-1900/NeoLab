@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const lock = JSON.parse(readFileSync(new URL('../docs/design/component-sources.json', import.meta.url)))
+const lock = JSON.parse(readFileSync(new URL('../design/component-sources.json', import.meta.url)))
 const digest = data => createHash('sha256').update(data).digest('hex')
 
 export function verifySources(root, modules) {
@@ -36,10 +36,10 @@ export function verifySources(root, modules) {
 }
 
 if (import.meta.main) {
-  const root = fileURLToPath(new URL('../dist/design-source/', import.meta.url))
+  const root = fileURLToPath(new URL('../design/', import.meta.url))
   verifySources(root, JSON.parse(readFileSync(join(root, 'modules.json'))))
   const file = 'NeoLab-Design-System.html'
   const sha = digest(readFileSync(join(root, file)))
-  assert.equal(digest(readFileSync(join(root, '..', file))), sha, '交付文件与受检构建不一致')
+  assert.equal(digest(readFileSync(join(root, '..', 'dist', file))), sha, '交付文件与受检构建不一致')
   console.log('HTML SHA-256', sha)
 }

@@ -1,6 +1,6 @@
 # 设计稿组件来源 · v1.12
 
-本次以指定注册表实际返回的文件为准。共核对 56 个条目中按实际构建路径去重后的 119 个源码与样式文件，另核对 5 个官方示例头像。条目数包括 Foundation、动效参数和区块直接依赖。[来源清单](component-sources.json) 记录每个地址、相对文件路径和 SHA-256。
+本次以指定注册表实际返回的文件为准。共核对 56 个条目中按实际构建路径去重后的 119 个源码与样式文件，另核对 5 个官方示例头像。条目数包括 Foundation、动效参数和区块直接依赖。[来源清单](../../brand/design/component-sources.json) 记录每个地址、相对文件路径和 SHA-256。
 
 ## 在哪里看
 
@@ -36,7 +36,7 @@
 
 - 从指定 CollectUI 注册表获取 Aceternity、Arc UI 和 Arc Pro 条目。SidebarRail 声明的四个额外依赖取自其原始 `registryDependencies` 地址。查询 Arc MCP 用于核对接口，判定文件一致性使用安装用的注册表回执。
 - v1.7 复核发现旧稿的 13 个 Arc 导入映射和独立的 Input 改过动效参数导入路径，Button 样式少一行原注释，3D Card 删过两个未使用参数。当时已恢复完整原件。其他差异以本次清单和实际文件为准。
-- 构建只保留 `@` 指向源码根目录的映射。[检查脚本](../../scripts/check-component-sources.mjs) 比对注册表内容、本地文件和 Vite 输出模块。缺文件、内容变化、已登记文件没有进入构建、组件目录多出未登记模块均会报错。校验范围是本次组件库源码与配套文件，项目业务逻辑、布局样式、React、Motion、Radix、Lucide 和构建工具另行管理。
+- 构建只保留 `@` 指向源码根目录的映射。[检查脚本](../../brand/scripts/check-component-sources.mjs) 比对注册表内容、本地文件和 Vite 输出模块。缺文件、内容变化、已登记文件没有进入构建、组件目录多出未登记模块均会报错。校验范围是本次组件库源码与配套文件，项目业务逻辑、布局样式、React、Motion、Radix、Lucide 和构建工具另行管理。
 - 摘要用于锁定本次取得的版本。公开文档、MCP 目录和注册表可能随发布更新，升级时应重新拉取回执并复核差异。
 - Aceternity 的 `@/lib/utils` 来自 shadcn 验证项目，转导 npm `cn@0.5.2`。该适配文件独立于上述 119 个注册表文件。
 
@@ -48,6 +48,11 @@ SidebarRail 原始示例使用站内 `/media/people/` 地址。清单中的 `por
 
 ## 在当前机器复查
 
-项目根目录下执行 `node scripts/check-component-sources.mjs`。它还会对比受检 HTML 和 `dist/NeoLab-Design-System.html`。原件、回执、应用入口、定制版 Demo、依赖锁文件及 Vite 构建脚本保存在本机 `dist/design-source/`，由 Git 忽略。离线阅读只需 HTML。保留此目录可在本机重复核验，单独克隆仓库不会附带受授权的原件和本次构建目录。
+[设计稿源码目录](../../brand/design/)保存 NeoLab 示例和来源清单。授权组件原件、回执、头像、应用入口、定制版 Demo 和 Vite 构建环境仅保留在本机，由 Git 忽略。只阅读离线稿时，打开 `brand/dist/NeoLab-Design-System.html` 即可。
 
-重新构建用 `npm --prefix dist/design-source run build`。构建写入该目录，验证后再更新上层交付文件。主项目的 `npm run build` 只处理角色预览。
+在已配置上述文件的机器上，从仓库根目录执行 `npm --prefix brand/design run build`。构建直接读取示例源码，并核对组件原件。离线检查 `brand/design/NeoLab-Design-System.html` 后，用以下命令更新交付稿并核对两份 HTML 的摘要。
+
+```bash
+cp brand/design/NeoLab-Design-System.html brand/dist/NeoLab-Design-System.html
+node brand/scripts/check-component-sources.mjs
+```

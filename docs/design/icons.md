@@ -10,7 +10,7 @@
 | 操作 | 搜索 Search、下载 Download、删除 Trash2 | 文字写明动作和对象。删除等重要操作要说明后果。 |
 | 状态 | 等待中 Clock3、已完成 CircleCheck、已验证 ShieldCheck | 运行结束和来源验证是两个不同的结果，分别配以形状和文字，颜色作补充。 |
 
-完整的 24 枚图标和对应场景见 [交互示例](icon-showcase.tsx)。保留品牌专用图形与 Arc 组件内置符号。新增通用图标时优先从 Lucide 中选择，减少同义图形。
+完整的 24 枚图标和对应场景见 [交互示例](../../brand/design/icon-showcase.tsx)。保留品牌专用图形与 Arc 组件内置符号。新增通用图标时优先从 Lucide 中选择，减少同义图形。
 
 ## 从网格回到界面
 
@@ -28,7 +28,7 @@ Lucide 的绘图母版以 2 单位为基准。NeoLab 的界面采用 Arc 的 `st
 
 ## 复用
 
-引入 [图标样式](../../src/styles/icons.css) 后，给内联 SVG 添加 `neo-icon`。默认尺寸为 20 px，使用 `data-size="16"` 或 `data-size="24"` 切换。示例中的图标按钮同时标明下载对象。
+引入 [图标样式](../../brand/design/icons.css) 后，给内联 SVG 添加 `neo-icon`。默认尺寸为 20 px，使用 `data-size="16"` 或 `data-size="24"` 切换。示例中的图标按钮同时标明下载对象。
 
 ```tsx
 <button type="button" className="neo-icon-button" aria-label="下载运行报告" onClick={downloadReport}>
@@ -36,9 +36,9 @@ Lucide 的绘图母版以 2 单位为基准。NeoLab 的界面采用 Arc 的 `st
 </button>
 ```
 
-在设计稿中切换尺寸后点击「下载 SVG」，即可取得对应尺寸的矢量图形。下载文件保留 [Lucide 许可](lucide-LICENSE.txt) 和原始路径。要继承文字颜色，将 SVG 内联到页面。单独打开文件时，颜色由查看器决定。
+在设计稿中切换尺寸后点击「下载 SVG」，即可取得对应尺寸的矢量图形。下载文件保留 [Lucide 许可](../../brand/design/lucide-LICENSE.txt) 和原始路径。要继承文字颜色，将 SVG 内联到页面。单独打开文件时，颜色由查看器决定。
 
-[展示组件](icon-showcase.tsx) 和 [展示样式](icon-showcase.css) 供现有 React 设计稿复用。它们依赖 Arc Button、SegmentedControl、Foundation、设计稿的颜色与排版变量、共享图标样式和 lucide-react 1.96.0。Vite 通过 `?raw` 读取相邻的许可文件。独立设计稿位于 `dist/NeoLab-Design-System.html`，角色预览的 `npm run build` 不生成该文件。
+[展示组件](../../brand/design/icon-showcase.tsx) 和 [展示样式](../../brand/design/icon-showcase.css) 供现有 React 设计稿复用。它们依赖 Arc Button、SegmentedControl、Foundation、设计稿的颜色与排版变量、共享图标样式和 lucide-react 1.96.0。Vite 通过 `?raw` 读取相邻的许可文件。独立设计稿位于 `brand/dist/NeoLab-Design-System.html`，角色预览的 `npm --prefix brand run build` 不生成该文件。
 
 ## 依据与取舍
 

@@ -1,6 +1,6 @@
 # 组件与交互状态
 
-打开 `dist/NeoLab-Design-System.html`，进入「组件交互」。本页使用虚构的运行记录，操作仅在当前页面生效。「重置示例」会先征求确认，清除示例输入、筛选与复核结果，保留主题和信息密度。刷新页面也能从头体验。
+打开 `brand/dist/NeoLab-Design-System.html`，进入「组件交互」。本页使用虚构的运行记录，操作仅在当前页面生效。「重置示例」会先征求确认，清除示例输入、筛选与复核结果，保留主题和信息密度。刷新页面也能从头体验。
 
 ## 操作与反馈
 
@@ -15,6 +15,6 @@
 
 ## 复用与验证
 
-品牌区域沿用 Aceternity UI，工作台沿用 Arc Pro 侧栏。[交互示例](interaction-showcase.tsx) 复用 Arc UI 控件与 [配套样式](interaction-showcase.css)，依赖 Arc Foundation、现有主题和共用排版。独立样稿在材质章节后挂载 `InteractionShowcase`，传入当前 `density`，子函数将 `result` 和 `openReview` 传给 NeoLab 定制工作台。运行记录页按自己的筛选条件显示该结论。演示用本地计时器模拟等待和失败，既不发布知识，也不改变授权。
+品牌区域沿用 Aceternity UI，工作台沿用 Arc Pro 侧栏。[交互示例](../../brand/design/interaction-showcase.tsx) 复用 Arc UI 控件与 [配套样式](../../brand/design/interaction-showcase.css)，依赖 Arc Foundation、现有主题和共用排版。独立样稿在材质章节后挂载 `InteractionShowcase`，传入当前 `density`，子函数将 `result` 和 `openReview` 传给 NeoLab 定制工作台。运行记录页按自己的筛选条件显示该结论。演示用本地计时器模拟等待和失败，既不发布知识，也不改变授权。
 
-离线打开 `dist/NeoLab-Design-System.html`，用鼠标、键盘和触控操作「组件与交互状态」中的示例。
+离线打开 `brand/dist/NeoLab-Design-System.html`，用鼠标、键盘和触控操作「组件与交互状态」中的示例。

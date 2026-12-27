@@ -1,6 +1,6 @@
 # NeoLab 项目宪章
 
-本宪章规定 NeoLab 的项目原则、业务边界和交付流程。[AGENTS.md](../../AGENTS.md) 是 Codex 的读取入口，规定代理的编码、测试、沟通、实施和开源复用要求。[设计规范](../../DESIGN.md) 维护品牌、界面和交互细节。
+本宪章规定 NeoLab 的项目原则、业务边界和交付流程。[AGENTS.md](../../AGENTS.md) 是 Codex 的读取入口，规定代理的编码、测试、沟通、实施和开源复用要求。[设计规范](../../docs/DESIGN.md) 维护品牌、界面和交互细节。
 
 [核心原则](#核心原则) · [开发约定](#开发约定) · [技术与品牌](#技术与品牌) · [Web 工程基线](#web-工程基线) · [交付流程](#交付流程) · [治理](#治理)
 
@@ -28,7 +28,7 @@ NeoLab 是企业重应用 Agent 管理与知识平台。首期管理研发部的
 
 ### VI. 开发约定与设计规范共同治理
 
-项目原则在本宪章修订，代理执行规范在 [AGENTS.md](../../AGENTS.md) 修订，视觉与体验标准在 [DESIGN.md](../../DESIGN.md) 修订。宪章和设计规范分别维护版本。按[治理](#治理)同步相关引用，避免重复维护同一条规则。
+项目原则在本宪章修订，代理执行规范在 [AGENTS.md](../../AGENTS.md) 修订，视觉与体验标准在 [DESIGN.md](../../docs/DESIGN.md) 修订。宪章和设计规范分别维护版本。按[治理](#治理)同步相关引用，避免重复维护同一条规则。
 
 ### VII. TypeScript 一体化全栈与模块化单体
 
@@ -106,7 +106,7 @@ NeoLab Web 采用单仓库、单个 Next.js 应用。前后端使用 TypeScript�
 - **渲染与缓存**　默认使用 React Server Components（RSC）。按页面选择静态生成（SSG）或请求时服务端渲染（SSR），交互区域按需使用客户端组件和客户端渲染（CSR）。局部异步内容采用 Suspense 和流式渲染。启用 Cache Components 前声明缓存范围、有效期和失效条件，用户或企业私有数据不得进入跨权限共享缓存。
 - **状态**　服务端数据优先使用 Next.js 原生数据获取。客户端先用 `useState`、`useReducer` 和 Context，需要在客户端协调多处数据刷新和缓存失效时再评估 TanStack Query。
 - **组件来源**　Landing Page 使用 Aceternity UI，Dashboard 使用 Arc UI 与 Arc Pro。通过 Arc MCP 与 Skills 核对组件和公开接口，通过 shadcn CLI 与 Registry 按需获取源码。沿用[已核验的组件清单](../../docs/design/component-sources.md)和 Arc V1 基线，V2 单独评估后统一升级。保留原件，业务适配通过组合和公开接口实现。受许可源码进入仓库前核对商业使用与分发条款。
-- **样式隔离**　按 [NeoLab 设计规范](../../DESIGN.md) 通过 CSS Variables 统一设计变量。官网使用 Tailwind CSS，限制 Preflight 的作用范围。工作台使用 CSS Modules，入口显式加载 Arc Foundation，再加载项目样式。使用 `data-theme`、`data-accent` 和 `data-arc-density` 控制主题、强调色和密度。
+- **样式隔离**　按 [NeoLab 设计规范](../../docs/DESIGN.md) 通过 CSS Variables 统一设计变量。官网使用 Tailwind CSS，限制 Preflight 的作用范围。工作台使用 CSS Modules，入口显式加载 Arc Foundation，再加载项目样式。使用 `data-theme`、`data-accent` 和 `data-arc-density` 控制主题、强调色和密度。
 - **排版与交互**　Allo 用于品牌，Geist、Inter 和 Noto Sans SC 按设计规范分工。中文字体按字符范围分包，设置 `font-display: swap` 和回退字体。采用 Lucide React、Motion 和原生 CSS，使用 Grid、Flexbox 和容器查询适配布局。按 WCAG 2.2 AA 验收，覆盖键盘、焦点、对比度、文字缩放和减少动态效果。
 
 ### 开发与交付环境
@@ -126,21 +126,21 @@ OIDC/SAML、Redis、消息队列、后台任务系统、对象存储、全文或
 
 ### 品牌预览工程基线
 
-以下约定仅适用于现有[品牌互动预览](../../README.md#入口)及离线构建，保留原有工具链。
+以下约定仅适用于现有[品牌互动预览](../../docs/brand/README.md)及离线构建，保留原有工具链。
 
 - 运行环境：Node.js，ES modules
 - 3D 渲染：Three.js `0.180.0`
-- 字体：Allo，现有字体资源位于 `reference/`
-- 构建：esbuild，入口脚本位于 `scripts/build.mjs`
-- 角色模型：`models/ACT.glb`、`models/CONNECT.glb`、`models/THINK.glb`
-- 源代码：`src/`
-- 品牌资产：`brand/` 和 `reference/`
+- 字体：Allo，现有字体资源位于 `brand/reference/`
+- 构建：esbuild，入口脚本位于 `brand/scripts/build.mjs`
+- 角色模型：`brand/models/ACT.glb`、`brand/models/CONNECT.glb`、`brand/models/THINK.glb`
+- 源代码：`brand/src/`
+- 品牌资产：`brand/logo/`、`brand/mascots/` 和 `brand/reference/`
 
 常用验证命令：
 
 ```bash
-npm run build
-npm run dev
+npm --prefix brand run build
+npm --prefix brand run dev
 ```
 
 没有规格依据时，不得升级 Three.js、替换 Allo 字体、重新制作角色模型，或删除已有品牌资产和构建产物。
@@ -154,7 +154,7 @@ npm run dev
 
 ### 品牌与视觉资产
 
-- 优先复用 `brand/` 和 `reference/` 中的现有资产。
+- 优先复用 `brand/logo/`、`brand/mascots/` 和 `brand/reference/` 中的现有资产。
 - 不得在没有规格依据的情况下重新设计角色形状、配饰语义、颜色关系或 Logo 结构。
 - 角色交互必须保持 ACT、CONNECT、THINK 的既定语义和可识别性。
 - 3D 效果、动画、配色板和离线页面的修改必须通过截图或可复现的界面检查验证。
@@ -162,8 +162,8 @@ npm run dev
 ### 界面实施与验收
 
 - Landing Page 采用 Aceternity UI。Dashboard 采用 Arc UI 与 Arc Pro，持久化左侧 Sidebar 和右侧内容框架，导航切换只更新选中状态和右侧内容。沿用 Arc 原生视图、响应式与键盘行为。
-- 按 [DESIGN.md](../../DESIGN.md) 的首屏、工作台和各系统规范选型。先明确用户要完成的动作，再查现有实现、原始组件和公开接口。按[组件来源与复用](../../DESIGN.md#组件来源与复用)区分目录候选、已安装原件、业务定制和真实验收。缺口须有检索依据、替代方案和待验证范围。更换库或重写原件先说明规格依据。
-- 将[十一组交互原则](../../DESIGN.md#uiux-设计与交互验收)落实到角色、使用情境、反馈和中断恢复，按[复查与交付](../../DESIGN.md#复查与交付)核对涉及的主题、容器、字号、输入方式与无障碍。新增交互机制须对应可观察的问题。说明模拟范围与未测项目。
+- 按 [DESIGN.md](../../docs/DESIGN.md) 的首屏、工作台和各系统规范选型。先明确用户要完成的动作，再查现有实现、原始组件和公开接口。按[组件来源与复用](../../docs/DESIGN.md#组件来源与复用)区分目录候选、已安装原件、业务定制和真实验收。缺口须有检索依据、替代方案和待验证范围。更换库或重写原件先说明规格依据。
+- 将[十一组交互原则](../../docs/DESIGN.md#uiux-设计与交互验收)落实到角色、使用情境、反馈和中断恢复，按[复查与交付](../../docs/DESIGN.md#复查与交付)核对涉及的主题、容器、字号、输入方式与无障碍。新增交互机制须对应可观察的问题。说明模拟范围与未测项目。
 
 ## 交付流程
 
@@ -179,9 +179,9 @@ npm run dev
 
 ## 治理
 
-- **修订**　开发原则通过 `$speckit-constitution` 修订。说明调整原因和影响，更新相关说明。视觉与交互规则在 [DESIGN.md](../../DESIGN.md) 修订。两份文档独立计版，保留未受影响的版本和内容。
+- **修订**　开发原则通过 `$speckit-constitution` 修订。说明调整原因和影响，更新相关说明。视觉与交互规则在 [DESIGN.md](../../docs/DESIGN.md) 修订。两份文档独立计版，保留未受影响的版本和内容。
 - **版本**　移除或重新定义原则等不兼容变化升主版本，新增或实质扩展规则升次版本，澄清和纠错升修订号。修订时更新日期和关联工单，保留宪章原批准日期。
 - **审查**　沿用 Spec-Kit 原生工作流和模板。在规格、计划与交付时核对适用规则、实现及验收结果，记录实际影响和未解决事项。
 - **冲突和恢复**　宪章优先。出现冲突时，暂停受影响的实现，明确裁决后再继续。例外需说明批准依据、范围和退出条件。废弃或恢复规则时，保留历史依据并同步现行入口。
 
-**版本**：2.3.0 | **批准日期**：2026-12-25 | **最后修订日期**：2026-12-26 | [本次架构决策](#web-工程基线) | [历史维护记录](../../specs/014-govern-design-docs/tasks.md#2026-12-26-维护记录) | [原生流程调整](../../specs/015-automate-sdd/tasks.md)
+**版本**：2.3.1 | **批准日期**：2026-12-25 | **最后修订日期**：2026-12-27 | [本次架构决策](#web-工程基线) | [历史维护记录](../../specs/014-govern-design-docs/tasks.md#2026-12-26-维护记录) | [原生流程调整](../../specs/015-automate-sdd/tasks.md)

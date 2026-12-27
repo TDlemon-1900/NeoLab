@@ -15,8 +15,8 @@ async function bundle() {
   });
   let html = await readFile('index.html', 'utf8');
   for (const [path, mime] of [
-    ['brand/logo/NeoLab-Group-Hug-Logo.png', 'image/png'],
-    ['brand/logo/NeoLab-Allo.svg', 'image/svg+xml'],
+    ['logo/NeoLab-Group-Hug-Logo.png', 'image/png'],
+    ['logo/NeoLab-Allo.svg', 'image/svg+xml'],
     ['reference/trio.png', 'image/png'],
     ['reference/AlloVariable.woff2', 'font/woff2'],
   ]) {
@@ -34,6 +34,7 @@ await writeFile('dist/THREE-LICENSE.txt', await readFile('node_modules/three/LIC
 await writeFile(target, await bundle());
 console.log(target);
 if (process.argv.includes('--serve')) {
+  const port = 24173;
   createServer(async (req, res) => {
     if (req.url !== '/') return res.writeHead(404).end();
     try {
@@ -44,7 +45,7 @@ if (process.argv.includes('--serve')) {
       res.writeHead(500);
       res.end(e.message);
     }
-  }).listen(5173, '127.0.0.1', () => console.log('http://127.0.0.1:5173/'));
+  }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/`));
 }
 
 // 角色单文件版：包含全部几何工具，仅依赖 three，不引用本项目路径。

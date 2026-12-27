@@ -16,4 +16,6 @@ specs/<编号>-<功能名>/
 - `checklists/` 只记录需求质量。`requirements.md` 由规格与澄清阶段维护，自定义清单由审查者确认。勾选不代表产品已验收。
 - `research.md` 说明取舍，`data-model.md` 和 `contracts/` 分别定义数据及接口，`quickstart.md` 提供复现步骤。业务工单引用 [业务基线](../docs/product/NeoLab-平台业务逻辑与产品定位.md)。
 
+历史工单中的代码路径和验证记录保留当时的目录结构。当前[品牌工程](../brand/)和[设计稿示例](../brand/design/)的使用方式见[项目文档](../docs/README.md)及各工单的 `quickstart.md`。
+
 不要在没有对应规格和任务的情况下直接新增功能代码。

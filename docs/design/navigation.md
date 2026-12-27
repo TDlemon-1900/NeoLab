@@ -1,6 +1,6 @@
 # 信息架构与导航
 
-打开 `dist/NeoLab-Design-System.html`，在顶部选择「导航系统」。研发部示例用 3 类、9 项本地数据演示同一对象的多条访问路径。第三个页签单独展示 Arc Pro 英文文档原例。
+打开 `brand/dist/NeoLab-Design-System.html`，在顶部选择「导航系统」。研发部示例用 3 类、9 项本地数据演示同一对象的多条访问路径。第三个页签单独展示 Arc Pro 英文文档原例。
 
 | 入口 | 尝试操作 | 预期反馈 |
 | --- | --- | --- |
@@ -15,9 +15,9 @@
 
 ## 接入边界
 
-- [展示层](navigation-showcase.tsx)使用 Arc Pro LiquidTabBar、DocsSidebar 与 Arc UI 的 TreeView、Breadcrumb、Tabs、Dialog、CommandPalette、FilterMenu、FilterToolbar、Pagination、Badge、EmptyState 和 Button。使用文档原有的 CodeBlock 与 DropdownMenu。详见[来源和依赖](component-sources.md)。
-- [资源模型](navigation-model.ts)提供名称、类型、团队、关联关系及说明。目录和筛选用相同对象，搜索只在这九项中进行。通过公开的 keywords 补充中文词组。本地状态仅保留在当前页面，刷新清空。浏览器历史保留章节锚点，示例内部用面包屑和显式返回按钮。
-- [展示样式](navigation-showcase.css)只安排视图外层的布局。窄容器将树与详情上下排布，最窄时顶部十二个章节链接分两行。放大字号后 LiquidTabBar 使用原生 active 模式，其他入口保留图标与可访问名称。原版文档负责侧栏、目录、滚动、版本及搜索，ArcProvider 复用原有离线头像。
+- [展示层](../../brand/design/navigation-showcase.tsx)使用 Arc Pro LiquidTabBar、DocsSidebar 与 Arc UI 的 TreeView、Breadcrumb、Tabs、Dialog、CommandPalette、FilterMenu、FilterToolbar、Pagination、Badge、EmptyState 和 Button。使用文档原有的 CodeBlock 与 DropdownMenu。详见[来源和依赖](component-sources.md)。
+- [资源模型](../../brand/design/navigation-model.ts)提供名称、类型、团队、关联关系及说明。目录和筛选用相同对象，搜索只在这九项中进行。通过公开的 keywords 补充中文词组。本地状态仅保留在当前页面，刷新清空。浏览器历史保留章节锚点，示例内部用面包屑和显式返回按钮。
+- [展示样式](../../brand/design/navigation-showcase.css)只安排视图外层的布局。窄容器将树与详情上下排布，最窄时顶部十二个章节链接分两行。放大字号后 LiquidTabBar 使用原生 active 模式，其他入口保留图标与可访问名称。原版文档负责侧栏、目录、滚动、版本及搜索，ArcProvider 复用原有离线头像。
 - 工作台、文档里的英文原例和部分英文控件提示保留注册表原文。文档代码片段为静态示例，页面不发送示例请求，不接入真实知识或权限系统。
 
 [复查说明](../../specs/012-interactive-navigation/quickstart.md)
