@@ -9,8 +9,6 @@
 .step-value { margin: 12px 0 2px; white-space: nowrap; }
 .layout-tools, .layout-tools-end, .lab-notes, .layout-grid header, .summary-list > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .layout-tools { margin: 40px 0 16px; }
-#grid-toggle-layout span:has(>svg), #show-surface-dialog span:has(>svg) { gap: 8px; }
-#grid-toggle-layout, #show-surface-dialog { min-height: 44px; }
 .layout-stage, .layer-figure {
   background-color: var(--surface-muted);
   background-image: radial-gradient(circle, color-mix(in srgb, var(--border-strong) 24%, transparent) .85px, transparent 1px);
@@ -119,10 +117,9 @@
 .layer-option code { overflow-wrap: anywhere; }
 .layer-dialog .dialog-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
 .dialog-totals div { display: grid; gap: 4px; }
-.dialog-totals span, .layer-dialog p { font: var(--type-label); color: var(--text-secondary); font-weight: 400; }
+.dialog-totals span, .dialog-totals + p { font: var(--type-label); color: var(--text-secondary); font-weight: 400; }
 .dialog-totals strong { font: var(--type-page); }
-.layer-dialog p { margin-block: var(--space-5); text-wrap: pretty; }
-.layer-dialog button[aria-label="Close dialog"] { min-height: 44px; min-width: 44px; }
+.dialog-totals + p { margin-block: var(--space-5); text-wrap: pretty; }
 @container lab (width < 63rem) {
   .corner-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .space-ruler { grid-template-columns: repeat(6,minmax(0,1fr)); }

@@ -1,8 +1,8 @@
 # NeoLab 设计规范
 
-文档版本 1.0.2 · 修订日期 2026-12-27 · [变更工单](../specs/014-govern-design-docs/tasks.md)
+文档版本 1.1.0 · 修订日期 2026-12-27 · [修订记录](../specs/014-govern-design-docs/tasks.md#2026-12-27-维护记录)
 
-设计稿版本 v1.12 · 本机离线评审入口 `brand/dist/NeoLab-Design-System.html`
+设计稿版本 v1.12.1 · 本机离线评审入口 `brand/dist/NeoLab-Design-System.html`
 
 NeoLab 帮助企业团队管理 Agent 和知识。用户打开工作台，应该能回答三个问题。我可以使用哪个版本？这次运行的结果是否值得采纳？哪份知识经过验证，已经对谁生效？界面围绕这些判断组织名称、权限、证据和下一步操作。
 
@@ -16,7 +16,11 @@ NeoLab 帮助企业团队管理 Agent 和知识。用户打开工作台，应该
 | 组织业务任务 | [数据展示](#数据展示) · [用户反馈](#用户反馈) · [导航系统](#导航系统) · [产品流程](#产品流程) |
 | 评审实际体验 | [UI/UX 设计与交互验收](#uiux-设计与交互验收) · [复查与交付](#复查与交付) |
 
-**阅读约定**　尺寸为 CSS 像素，rem 换算以根字号 16 px 为例。各章中的「样稿」说明当前实现，可在离线稿同名章节操作。示例组织、记录、权限、时延和操作结果均为本地模拟，刷新会重置。企业上线还需在目标环境验证身份、权限、数据和审计。
+**对照范围**　从「首屏」至「产品流程」按离线 HTML 的首屏和 13 个导航章节排列，样稿中的文案、数据和操作用于复现体验。品牌资产另有独立预览。组件来源、交互原则与验收要求按[宪章的界面实施与验收](../.specify/memory/constitution.md#界面实施与验收)执行。正式产品的业务范围由功能规格确定。
+
+**尺寸约定**　Aceternity UI、Arc UI、Arc Pro 均保留原生尺寸、内边距、点击区、密度和响应式断点。只用组件公开选项选择规格。页面可调整外层排布，禁止改写组件源码、用 CSS 或变量覆盖尺寸、缩放组件或用外层容器强制改大改小。若原生行为无法满足已确认的需求，记录差异，提交用户确认后再变更。下文尺寸以 CSS 像素表示，rem 换算以根字号 16 px 为例。
+
+**示例范围**　示例组织、记录、权限、时延和操作结果均为本地模拟，刷新会重置。企业上线还需在目标环境验证身份、权限、数据和审计。
 
 ## 首屏
 
@@ -32,9 +36,9 @@ NeoLab 帮助企业团队管理 Agent 和知识。用户打开工作台，应该
 | 中间 | CONNECT，紫色连续曲面、绿色星形眼镜 | 连接，环抱两侧的紫色手臂归 CONNECT，眼镜保持可见 |
 | 右前 | THINK，青绿色圆角三角身体、完整红色耳机 | 思考，头梁、耳罩、金属环和电平条归 THINK |
 
-三者共享接触线和地面阴影。跟随[合照规范](modeling/NeoLab-Group-Portrait-1to1.md)和[角色交互](brand/group-portrait.md)，保留拖动视差、单角色动作、一起行动和复位。[染色板](../brand/coloring/NeoLab-Coloring-Board.html)沿用[黑白底稿](../brand/logo/NeoLab-Trio-Ink.svg)，区域映射只用于填色，默认预览与导出隐藏辅助边界。形状、配饰归属、颜色关系和 Logo 结构的调整须有规格依据。
+设计稿首屏展示合照与装饰层。独立的 [Three.js 合照页](brand/group-portrait.md)按[合照规范](modeling/NeoLab-Group-Portrait-1to1.md)保留接触阴影、拖动视差和单角色动作，「一起行动」和「复位构图」控件默认隐藏。[染色板](../brand/coloring/NeoLab-Coloring-Board.html)沿用[黑白底稿](../brand/logo/NeoLab-Trio-Ink.svg)，区域映射只用于填色，默认预览与导出隐藏辅助边界。形状、配饰归属、颜色关系和 Logo 结构的调整须有规格依据。
 
-**展示页尺寸**　版心最大 1320 px，常规章节向内收 0–96 px，工作台和色板铺满版心。章节间隔 64–116 px。首屏图文宽比约 1.12∶1，插图上限 416 px，角色和装饰的 Z 位移分别为 16、32 px。视口 ≤1080 px 改为等宽，≤760 px 改为上文下图，插图宽度取 80% 与 278 px 的较小值。首屏标题单独使用 `clamp(3rem, 5.05vw, 4.75rem)`，手机改用 `clamp(2rem, 9vw, 2.75rem)`。减少动效时保留静态合照。
+**展示页尺寸**　版心最大 1320 px，常规章节向内收 0–96 px，工作台和色板铺满版心。章节间隔 64–116 px。首屏图文宽比约 1.12∶1，Aceternity CardBody 使用原生 `w-96 h-96`（24rem × 24rem），角色和装饰的 Z 位移分别为 16、32 px。视口 ≤1080 px 改为等宽，≤760 px 改为上文下图，插图外层宽度取 80% 与 278 px 的较小值，图像按容器适配。首屏标题单独使用 `clamp(3rem, 5.05vw, 4.75rem)`，手机改用 `clamp(2rem, 9vw, 2.75rem)`。减少动效时保留静态合照。
 
 ## 工作台
 
@@ -49,7 +53,7 @@ Dashboard 使用 Arc UI + Arc Pro。持久化布局左侧为 Sidebar，右侧展
 | 480–639 px | 图标栏 | 展开覆盖部分正文，点遮罩收起 |
 | <480 px | 顶栏菜单 | 打开抽屉，Esc 关闭并回到触发项 |
 
-宽屏预览可选自适应、平板上限 690 px、手机上限 390 px，仅改变可用宽度。外框使用 12 px 半透明内框，容器小于 `max(1280px, 80rem)` 时缩为 8 px，工具移至上方。小于 750 px 缩为 4 px，小于 460 px 移除边框装饰和尺寸工具。详见[展示页版式与工作台](design/visual-finish.md)及[外层样式](../brand/design/visual-finish.css)。
+宽屏预览可选自适应、平板上限 690 px、手机上限 390 px，仅改变可用宽度。外框使用 12 px 半透明内框，容器小于 `max(1280px, 80rem)` 时缩为 8 px，工具移至上方。小于 750 px 缩为 4 px 并隐藏未选中的平板选项，小于 460 px 移除边框装饰和尺寸工具。详见[展示页版式与工作台](design/visual-finish.md)及[外层样式](../brand/design/visual-finish.css)。
 
 ## 色彩系统
 
@@ -128,7 +132,7 @@ Dashboard 使用 Arc UI + Arc Pro。持久化布局左侧为 Sidebar，右侧展
 | `--icon-md` | 20 px | 1.46 px | 侧栏、工具栏、卡片 |
 | `--icon-lg` | 24 px | 1.75 px | 重点状态 |
 
-图文间隔 8 px。独立图标按钮至少 44 × 44 px，提供包含动作和对象的可访问名称与可见焦点。装饰图形加 `aria-hidden="true"`。用[图标样稿](../brand/design/icon-showcase.tsx)切换尺寸、辅助网格和主题，放回实际卡片、侧栏或按钮检查重心、细节与键盘操作。导出 SVG 保留 [Lucide 许可](../brand/design/lucide-LICENSE.txt)。
+NeoLab 图文示例间隔 8 px。图形尺寸与按钮点击区分别核对。独立图标按钮保留组件原生点击区，提供包含动作和对象的可访问名称与可见焦点。装饰图形加 `aria-hidden="true"`。用[图标样稿](../brand/design/icon-showcase.tsx)切换尺寸、辅助网格和主题，放回实际卡片、侧栏或按钮检查重心、细节与键盘操作。导出 SVG 保留 [Lucide 许可](../brand/design/lucide-LICENSE.txt)。
 
 ## 空间布局
 
@@ -147,7 +151,7 @@ Dashboard 使用 Arc UI + Arc Pro。持久化布局左侧为 Sidebar，右侧展
 | 600–879 px | 8 | 5 + 3 | `--space-8` | `--space-4` |
 | <600 px | 4 | 上下各 4 列 | `--space-6` | `--space-3` |
 
-空间不足 18rem 时先收装饰留白。Foundation 小、中、大控件默认高 32、40、44 px，舒适时为 36、44、50 px。独立图标按钮另按 44 px 最小点击区执行。
+空间不足 18rem 时先收装饰留白。Arc Foundation 的小、中、大控件高度变量在紧凑模式为 32、40、44 px，舒适模式为 36、44、50 px。组件可有自己的尺寸。例如原版 SidebarRail 的侧栏开关为 32 × 32 px，粗指针下为 40 × 40 px。Dialog 关闭按钮为 2rem 见方。组件为触摸增加的点击范围保持原样。
 
 ## 材质层级
 
@@ -251,6 +255,8 @@ Dashboard 使用 Arc UI + Arc Pro。持久化布局左侧为 Sidebar，右侧展
 
 ## 组件来源与复用
 
+**正式 Web**　组件版本、授权与样式隔离遵循宪章的 [Web 界面架构](../.specify/memory/constitution.md#web-界面架构)。样稿中的「NeoLab 定制」用于演示业务交互，正式接入时通过已核验原件和公开接口组合。
+
 **接入顺序**　Landing Page 使用 Aceternity UI。Dashboard 通过 `@uiarc` 与 `@uiarc-pro` 选择组件。首次接入先安装 `@uiarc/arc-foundation`，在应用入口显式引入它提供的 `foundation.css`，随后加载 NeoLab 样式。以注册表实际落盘路径为准。当前独立样稿用 `@/components/arc/foundation.css`。暗色模式设置在 `<html>` 的 `data-theme` 上，单独使用 shadcn 的 `.dark` 无法切换 Arc。缺少基础变量时构建可能仍通过，需在浏览器检查字体、背景、密度及焦点。
 
 先写清角色、动作、结果和中断后的返回点。查已有页面，再用 Arc MCP 的 `search_components`、`get_component` 或 [Arc 文档](https://uiarc.dev/llms.txt)核实场景、版本、限制、公开属性与键盘行为。优先组合现有组件。按任务评估 Bottom Sheet、Reorderable List 与 Metrics Dashboard 等候选。参考 [Agent Run](https://uiarc.dev/components/blocks/agent-run) 的运行展示、[Agent Approvals](https://uiarc.dev/components/blocks/agent-approvals) 的工具调用确认和 [Knowledge Base](https://uiarc.dev/components/blocks/knowledge-base) 的文档检索。企业使用授权、知识发布与审计按业务规格实现。
@@ -258,7 +264,7 @@ Dashboard 使用 Arc UI + Arc Pro。持久化布局左侧为 Sidebar，右侧展
 | 证据 | 能确认的范围 |
 | --- | --- |
 | 目录与公开说明 | 组件可查。登记检索项、缺失行为与原生替代方案。授权或版本缺失时标明待验证项、所需资料，继续独立工作。引入新库或重写组件须在规格中说明必要性 |
-| [组件来源](design/component-sources.md)与[来源清单](../brand/design/component-sources.json) | v1.12 的登记基线为 56 个条目、去重后 119 个源码与样式文件，另含 5 个示例头像。按注册表回执、摘要、实际构建路径与模块核验原件 |
+| [组件来源](design/component-sources.md)与[来源清单](../brand/design/component-sources.json) | v1.12.1 的登记基线为 56 个条目、去重后 119 个源码与样式文件，另含 5 个示例头像。按注册表回执、摘要、实际构建路径与模块核验原件 |
 | 页面编排与定制 | ArcProvider 处理离线头像。NeoLab 负责中文任务、状态、外层布局和联动。定制 SidebarRail 独立标注，原版内置英文和示例数据保留 |
 | 演练与业务验收 | 演练验证交互路径。真实权限、外部服务、部署、生效结果和审计持久化分别需要目标环境证据 |
 
@@ -268,7 +274,7 @@ Dashboard 使用 Arc UI + Arc Pro。持久化布局左侧为 Sidebar，右侧展
 
 ### 1. 操作手感与交互精度
 
-- 通过足够的点击区和相邻间距提供触摸容差。滑动与拖拽先做手势消歧，区分页面滚动、轻点和拖动。跨越阈值时用滞回机制避免反复切换。
+- 保留原生点击区，通过相邻控件的外部间距提供触摸容差。滑动与拖拽先做手势消歧，区分页面滚动、轻点和拖动。跨越阈值时用滞回机制避免反复切换。
 - 自定义拖拽按需使用指针捕获。发生指针取消（`pointercancel`）或意外失去捕获时清理临时状态，取消不提交。输入缓冲只保留仍有效的意图，避免过渡期间吞掉输入或重放高影响操作。
 - 优先保留原生惯性滚动和平台的橡皮筋效应。仅对离散分页内容使用滚动吸附。用悬停意图区分路过和停留，预览也能通过聚焦或点按打开。触觉反馈仅在设备支持、用户允许时作为补充。
 
@@ -328,8 +334,10 @@ Dashboard 使用 Arc UI + Arc Pro。持久化布局左侧为 Sidebar，右侧展
 
 ## 复查与交付
 
+按变更范围选择验证。正式 Web 遵循[宪章的开发与交付环境](../.specify/memory/constitution.md#开发与交付环境)及功能工单。独立角色预览使用 [品牌构建命令](brand/README.md#开发)。下列步骤用于离线设计稿。
+
 1. **确认来源。** 样稿入口和章节顺序见本机 `brand/design/main.tsx`，配色与字阶见同目录 `system.ts`，密度、圆角和阴影见 `brand/design/src/components/arc/foundation.css`。授权原件、回执和本机构建入口由 Git 忽略，单独克隆缺少原件和回执时，记录缺失范围并按[来源说明](design/component-sources.md)补齐。
-2. **核对导出。** 选择中文字体和密度，点「导出 CSS」。`NeoLab-noto.css` 或 `NeoLab-system.css` 包含共享排版、图标、品牌与双主题变量、[当前密度的间距和圆角及双主题阴影](../brand/design/layout-showcase.tsx)。字体文件、组件、展示页装饰和业务数据另行提供。
-3. **先运行自动化。** `npm --prefix brand run build` 生成角色预览 `brand/dist/NeoLab.html`。设计稿另用 `npm --prefix brand/design run build` 构建，再按[工作台复查](../specs/011-native-workspace/quickstart.md)及[流程复查](../specs/013-product-flows/quickstart.md)检查。用 `node brand/scripts/check-component-sources.mjs` 核对回执、原件、构建和交付稿的一致性。
-4. **再做界面检查。** 离线开启设计稿，对照上文五档视口、明暗主题、两种密度、200% 文字及减少动效。侧栏另测 479/480、639/640、759/760 px，排版查 640 px 两侧。用鼠标、键盘与触控演练一次查询、取消、失败重试、回焦和结果核对。涉及 3D、动效、配色或离线页面时留下截图或可复现步骤。
+2. **先运行自动化。** `npm --prefix brand/design run build` 进行类型检查和构建。按[来源说明](design/component-sources.md#在当前机器复查)核对注册表原件、实际加载的模块和交付文件。原件一致后，仍需检查页面样式是否改变渲染尺寸。
+3. **再做界面检查。** 离线打开设计稿，按[工作台复查](../specs/011-native-workspace/quickstart.md)及[流程复查](../specs/013-product-flows/quickstart.md)检查。对照上文五档视口、明暗主题、两种密度、200% 文字及减少动效。侧栏另测 479/480、639/640、759/760 px，排版查 640 px 两侧。用鼠标、键盘与触控演练一次查询、取消、失败重试、回焦和结果核对。涉及 3D、动效、配色或离线页面时留下截图或可复现步骤。
+4. **核对导出。** 选择中文字体和密度，点「导出 CSS」。`NeoLab-noto.css` 或 `NeoLab-system.css` 包含共享排版、图标、品牌与双主题变量、[当前密度的间距和圆角及双主题阴影](../brand/design/layout-showcase.tsx)。字体文件、组件、展示页装饰和业务数据另行提供。
 5. **登记证据。** 在关联工单分别写明自动化结果、界面观察与真实业务验证，附入口、环境、操作、预期、实际结果和待补项。模拟触控、尺寸预览、读屏实测和真机检查分别记录。未执行的验证保留待验证状态。

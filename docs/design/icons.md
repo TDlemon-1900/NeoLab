@@ -24,16 +24,16 @@ Lucide 的绘图母版以 2 单位为基准。NeoLab 的界面采用 Arc 的 `st
 | 20 px | `--icon-md` | 1.46 px | 侧栏导航、工具栏、常规卡片 |
 | 24 px | `--icon-lg` | 1.75 px | 重点提示、独立状态 |
 
-图文默认间距 8 px。独立图标按钮的点击区至少 44 × 44 px，保留可见的键盘焦点。由按钮提供动作名称，旁边已有等义文字的 SVG 使用 `aria-hidden="true"`。在浅色和深色背景下，识别操作或状态所需的图形与相邻背景对比度至少 3∶1。把颜色去掉后，用户仍应能判断状态。
+NeoLab 图文示例间距 8 px。图标尺寸只控制图形。独立图标按钮的外观尺寸、内边距和触摸范围沿用原生实现，保留可见的键盘焦点。由按钮提供动作名称，旁边已有等义文字的 SVG 使用 `aria-hidden="true"`。在浅色和深色背景下，识别操作或状态所需的图形与相邻背景对比度至少 3∶1。把颜色去掉后，用户仍应能判断状态。
 
 ## 复用
 
 引入 [图标样式](../../brand/design/icons.css) 后，给内联 SVG 添加 `neo-icon`。默认尺寸为 20 px，使用 `data-size="16"` 或 `data-size="24"` 切换。示例中的图标按钮同时标明下载对象。
 
 ```tsx
-<button type="button" className="neo-icon-button" aria-label="下载运行报告" onClick={downloadReport}>
+<Button type="button" variant="ghost" aria-label="下载运行报告" onClick={downloadReport}>
   <Download className="neo-icon" size={20} strokeWidth={1.75} aria-hidden="true" />
-</button>
+</Button>
 ```
 
 在设计稿中切换尺寸后点击「下载 SVG」，即可取得对应尺寸的矢量图形。下载文件保留 [Lucide 许可](../../brand/design/lucide-LICENSE.txt) 和原始路径。要继承文字颜色，将 SVG 内联到页面。单独打开文件时，颜色由查看器决定。
@@ -42,4 +42,4 @@ Lucide 的绘图母版以 2 单位为基准。NeoLab 的界面采用 Arc 的 `st
 
 ## 依据与取舍
 
-[Cuvii 中文《图标》](https://cuvii.dev/notes/zh/icons/) 和 [英文版](https://cuvii.dev/notes/icons/) 在核对时均标明尚未写完。公开简介提到从 24 × 24 画布出发，用铃铛和实际卡片检验图形，并整理 SVG 规则。这里采用这一展示思路。绘图依据来自 [Lucide 绘图原则](https://lucide.dev/contribute/icons/design-principles) 和 [描边说明](https://lucide.dev/guide/react/basics/stroke-width)，界面尺寸与描边沿用 Arc 约定。操作名称与对比度参考 [Lucide 无障碍说明](https://lucide.dev/how-to/accessibility) 和 [WCAG 2.2 非文本对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)。44 px 点击区是 NeoLab 的设计选择。
+[Cuvii 中文《图标》](https://cuvii.dev/notes/zh/icons/) 和 [英文版](https://cuvii.dev/notes/icons/) 在核对时均标明尚未写完。公开简介提到从 24 × 24 画布出发，用铃铛和实际卡片检验图形，并整理 SVG 规则。这里采用这一展示思路。绘图依据来自 [Lucide 绘图原则](https://lucide.dev/contribute/icons/design-principles) 和 [描边说明](https://lucide.dev/guide/react/basics/stroke-width)，界面尺寸与描边沿用 Arc 约定。操作名称与对比度参考 [Lucide 无障碍说明](https://lucide.dev/how-to/accessibility) 和 [WCAG 2.2 非文本对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)。各组件的原生尺寸示例见[空间布局](../DESIGN.md#空间布局)。

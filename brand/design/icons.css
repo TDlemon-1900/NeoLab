@@ -4,7 +4,6 @@
   --icon-lg: 24px;
   --icon-stroke: 1.75;
   --icon-gap: 8px;
-  --icon-hit: 44px;
 }
 
 .neo-icon {
@@ -30,14 +29,8 @@
   block-size: var(--icon-lg);
 }
 
-.neo-icon-label, .neo-icon-button {
+.neo-icon-label {
   display: inline-flex;
   gap: var(--icon-gap);
   align-items: center;
-}
-
-.neo-icon-button {
-  justify-content: center;
-  min-inline-size: var(--icon-hit);
-  min-block-size: var(--icon-hit);
 }

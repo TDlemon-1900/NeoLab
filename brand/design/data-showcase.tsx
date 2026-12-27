@@ -99,9 +99,13 @@ function Details({rows,status,choose}:{rows:Run[],status:string,choose:(s:string
       <SegmentedControl options={views} label="明细加载情境" value={view} onValueChange={setView}/>
     </header>
     <div className="data-row data-tools">
-      <SearchField label="搜索运行明细" placeholder="任务编号、Agent 或日期" value={query} ref={search} onValueChange={v=>{setQuery(v);resetPage()}}/>
-      <FilterToolbar label="明细条件" filters={filters} onRemove={filter} onClearAll={()=>{setHit('');choose('');resetPage()}}
-        addFilter={{label:'添加筛选',fields,onAdd:chip=>filter(chip.id,chip.value)}}/>
+      <div className="data-search">
+        <SearchField label="搜索运行明细" placeholder="任务编号、Agent 或日期" value={query} ref={search} onValueChange={v=>{setQuery(v);resetPage()}}/>
+      </div>
+      <div className="data-filters">
+        <FilterToolbar label="明细条件" filters={filters} onRemove={filter} onClearAll={()=>{setHit('');choose('');resetPage()}}
+          addFilter={{label:'添加筛选',fields,onAdd:chip=>filter(chip.id,chip.value)}}/>
+      </div>
       <Button variant="secondary" aria-expanded={showCols} onClick={()=>setShowCols(!showCols)}>显示列</Button>
     </div>
     {showCols&&<div className="data-columns" role="group" aria-label="显示列">
@@ -170,7 +174,7 @@ export default function DataShowcase({density}:{density:string}){
     <div className="data-row data-facets">
       <SegmentedControl label="选择 Agent" value={who} options={scope} onValueChange={v=>{setWho(v);setStatus('')}}/>
       <div className="data-group">
-        <DateRangePicker className="data-calendar" label="统计日期" locale="zh-CN" weekStartsOn={1} value={range} onChange={changeRange}
+        <DateRangePicker label="统计日期" locale="zh-CN" weekStartsOn={1} value={range} onChange={changeRange}
           presets={presets} minDate={dateOf(0)} maxDate={dateOf(lastDay)} months={1}/>
         <SegmentedControl label="对比周期" value={comparison} options={compare} onValueChange={setComparison}/>
       </div>

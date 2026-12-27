@@ -1,3 +1,7 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./src/components/ui/3d-card.tsx";
+
 main.wrap {
   --inset: clamp(0px, calc(25vw - 256px), 96px);
   --section-space: clamp(64px, 7.8vw, 116px);
@@ -29,12 +33,11 @@ header.top {
 .top .word { font-size: 26px; }
 .top nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .top nav a:focus-visible { --focus-outline-offset: -2px; }
-.top #theme { width: 44px; min-height: 44px; }
 .top .tools { gap: 6px; }
 main .cover {
   margin-inline: var(--inset);
   grid-template-columns: 1.12fr 1fr;
-  padding-block: clamp(40px, 5.6vw, 88px) clamp(42px, 4.8vw, 76px);
+  padding-block: 0;
   min-height: 0;
   border: 0;
 }
@@ -50,8 +53,13 @@ main .cover {
 .cover .edition i { margin: 0; width: 7px; height: 7px; border-radius: 1.5px; }
 .cover h1 { margin-block: 18px; letter-spacing: -.035em; font-size: clamp(3rem, 5.05vw, 4.75rem); }
 .cover .intro p { max-width: 25em; font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.55; text-wrap: balance; }
+.cover .art {
+  display: grid;
+  grid-template: clamp(290px, 28vw, 410px) / minmax(0, 1fr);
+  align-items: center;
+  overflow: clip;
+}
 .cover .art::before { display: none; }
-.cover .art-card { max-width: 416px; }
 main .chapter, main #components {
   margin-inline: var(--inset);
   margin-bottom: var(--section-space);
@@ -131,11 +139,11 @@ footer.bottom { flex-wrap: wrap; padding-block: 24px 48px; border-top: 1px solid
   html { scroll-padding-top: max(116px, 4.5rem); }
   .top .top-inner { padding: 0 12px; grid-template-rows: minmax(50px,auto) auto; gap: 0; }
   .top .word { font-size: 23px; }
-  main .cover { padding: 42px 8px 30px; gap: 24px; }
+  main .cover { padding: 42px 8px 0; gap: 0; }
   .cover h1 { margin-block: 12px; font-size: clamp(2rem, 9vw, 2.75rem); }
   .cover .edition { font-size: .75rem; }
   .cover .intro p { font-size: .9375rem; }
-  .cover .art { width: min(80%, 278px); }
+  .cover .art { width: min(80%, 278px); grid-template-rows: min(68vw, 260px); }
   main .section-head h2 { font: var(--type-section); font-weight: 700; }
   main .section-head { margin-bottom: 20px; }
   main #colors { padding: 24px 12px 12px; }
@@ -154,7 +162,6 @@ footer.bottom { flex-wrap: wrap; padding-block: 24px 48px; border-top: 1px solid
 }
 @media (max-width: 360px) {
   .top .top-inner { padding-inline: 4px; }
-  .top .tools button#download { padding-inline: 10px; }
   main.wrap { width: calc(100% - 24px); }
   main #colors { padding-inline: 8px; }
 }
@@ -193,7 +200,6 @@ main #preview {
   margin-inline: var(--inset);
 }
 #preview .section-head { margin-bottom: 20px; }
-#preview .section-head > [role=group] { min-width: 0; max-width: 100%; }
 .workspace-stage {
   position: relative;
   display: grid;
@@ -226,15 +232,11 @@ main #preview {
   align-self: center;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 6px;
   padding: 10px 8px 10px 4px;
   background: var(--background);
   border-radius: 0 22px 22px 0;
-}
-.workspace-sizes > button {
-  min-height: 60px;
-  min-width: 58px;
-  padding-inline: 4px;
 }
 .workspace-size {
   display: flex;
@@ -259,7 +261,6 @@ main #preview {
     flex-wrap: wrap;
     justify-content: center;
   }
-  .workspace-sizes > button { min-height: 44px; padding-inline: 12px; }
   .workspace-size { flex-direction: row; gap: 8px; }
   .workspace-frame { --rim: 8px; }
 }

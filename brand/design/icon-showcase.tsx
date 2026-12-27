@@ -97,7 +97,7 @@ export default function IconShowcase() {
           <Glyph size="100%" strokeWidth={1.75}/>
         </div>
         <span className="icon-dim">{grid?'24 × 24 · 虚线内为安全区':'24 × 24'}</span>
-        <Button id="grid-toggle" className="neo-icon-button" variant="ghost" aria-pressed={grid} aria-label="显示辅助网格" title={grid?'隐藏辅助网格':'显示辅助网格'} onClick={()=>setGrid(!grid)}>
+        <Button id="grid-toggle" variant="ghost" aria-pressed={grid} aria-label="显示辅助网格" title={grid?'隐藏辅助网格':'显示辅助网格'} onClick={()=>setGrid(!grid)}>
           <Grid2X2 size={20} strokeWidth={1.75} aria-hidden="true"/>
         </Button>
       </div>
@@ -123,7 +123,7 @@ export default function IconShowcase() {
     </div>
     <div className="icon-specs">
       <span>Lucide · 1.75 单位描边 · 圆端与圆角连接</span>
-      <span>独立图标按钮的点击区至少为 <span className="icon-hit-size">44 × 44 px</span>。</span>
+      <span>图标尺寸仅改变图形，按钮和点击区沿用组件原生尺寸。</span>
     </div>
   </section>
 }

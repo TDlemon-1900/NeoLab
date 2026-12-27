@@ -27,7 +27,6 @@
   min-width: 0;
 }
 .data-row { justify-content: space-between; }
-.data-row > *, .data-group > * { min-width: 0; max-width: 100%; }
 .data-facets { margin-bottom: var(--data-gap); }
 .data-kpis, .data-plots {
   display: grid;
@@ -66,8 +65,8 @@
 .data-day { margin-top: 14px; font: var(--type-label); }
 #data-details { scroll-margin-top: 24px; }
 .data-tools { margin-bottom: 14px; }
-.data-tools > :first-child { flex: 1 1 200px; max-width: 260px; }
-.data-tools > [role=group] { flex: 1 1 310px; }
+.data-search { flex: 1 1 200px; min-width: 0; max-width: 260px; }
+.data-filters { flex: 1 1 310px; min-width: 0; }
 .data-columns { padding-bottom: 18px; gap: 16px; }
 .data-pages { margin-top: 16px; }
 .data-notice { display: grid; gap: 12px; justify-items: start; }
@@ -81,11 +80,11 @@
 }
 @container insights (width < 50rem) {
   .data-plots { grid-template-columns: minmax(0,1fr); }
-  .data-tools > :first-child { max-width: 100%; }
+  .data-search { max-width: 100%; }
 }
 @container insights (width < 29rem) {
   .data-kpis { grid-template-columns: minmax(0,1fr); gap: 10px; }
-  .data-tools > [role=group] { order: 3; flex-basis: 100%; }
+  .data-filters { order: 3; flex-basis: 100%; }
   .data-plot { padding-inline: 12px; }
   .data-link { min-height: 44px; }
   #data-heat, #data-details, #quota-grid { margin-top: 28px; }
@@ -96,9 +95,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .metric-pick { transition: none; }
-}
-@container insights (width < 17rem) {
-  .data-calendar { --control-height-md: 3.25rem; }
-  .data-calendar > button[aria-haspopup=dialog] { max-width: 100%; }
-  .data-calendar > button > span:nth-child(2) > span { flex-wrap: wrap; row-gap: 0; }
 }

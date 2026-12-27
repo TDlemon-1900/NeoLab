@@ -1,6 +1,6 @@
 # 展示页版式与工作台
 
-NeoLab 设计稿 v1.10 参考 [Kiro 首页](https://kiro.dev/) 产品展示区的宽窄关系、浅色衬底、薄内框和侧边切换区。品牌首屏使用 Aceternity UI，保留 NeoLab 原有电光蓝、角色图、Allo 字标与中文排版。
+NeoLab 设计稿 v1.12.1 参考 [Kiro 首页](https://kiro.dev/) 产品展示区的宽窄关系、浅色衬底、薄内框和侧边切换区。品牌首屏使用 Aceternity UI，保留 NeoLab 原有电光蓝、角色图、Allo 字标与中文排版。
 
 ## 工作台
 

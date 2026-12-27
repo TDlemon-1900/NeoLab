@@ -10,7 +10,6 @@
   gap: 10px;
 }
 #flows .section-head, .wf-row { justify-content: space-between; flex-direction: row; }
-#flows .section-head > * { min-width: 0; max-width: 100%; }
 .wf-practice, .wf-copy, .wf-evidence, .wf-log, .wf-confirm, .wf-original {
   display: grid;
   grid-template-columns: minmax(0,1fr);

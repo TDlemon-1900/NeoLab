@@ -9,7 +9,6 @@
 #motion .section-head { flex-direction: row; }
 .motion-controls { max-width: 100%; }
 .motion-controls > [role=status] { font: var(--type-label); color: var(--text-secondary); }
-#motion-all span:has(>svg) { gap: 8px; }
 .motion-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
@@ -61,11 +60,7 @@
 .motion-repeat { position: absolute; right: 20px; top: 20px; color: var(--accent); }
 #motion-fill {
   isolation: isolate;
-  border: 0;
   overflow: hidden;
-  min-height: 48px;
-  padding-inline: 24px;
-  border-radius: var(--radius-pill);
   background: var(--foreground);
   color: var(--background);
 }
@@ -86,8 +81,7 @@
 .motion-check { display: grid; gap: 24px; }
 .motion-check > button { justify-self: center; }
 #motion-period { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; width: min(100%, 256px); gap: 14px; }
-#motion-period > [role=group] { justify-self: center; max-width: 100%; }
-#motion-period button { min-width: 48px; min-height: 40px; }
+#motion-period > [role=group] { justify-self: center; }
 #motion-panel {
   --rail-width: 48px;
   width: min(85%, 240px);
@@ -148,6 +142,4 @@
 }
 @media (max-width: 420px) {
   .top .top-inner nav { gap: 5px; }
-  .top #download > span { width: auto !important; }
-  #motion-all { padding-inline: 12px; }
 }

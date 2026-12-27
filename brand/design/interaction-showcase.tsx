@@ -163,7 +163,9 @@ function ReviewList({review,open}:{review:Review,open:(i:number,trigger:HTMLButt
       <SegmentedControl label="列表情境" options={loadModes} value={mode} onValueChange={reload}/>
     </header>
     <div className="review-tools">
-      <SearchField ref={search} label="搜索任务" placeholder="搜索任务名称" value={query} onValueChange={setQuery} disabled={mode==='denied'}/>
+      <div className="review-search">
+        <SearchField ref={search} label="搜索任务" placeholder="搜索任务名称" value={query} onValueChange={setQuery} disabled={mode==='denied'}/>
+      </div>
       <Checkbox id="pending-runs" label="仅待复核" checked={pending} onCheckedChange={value=>setPending(value===true)} disabled={mode==='denied'}/>
       <Button id="refresh-runs" variant="secondary" loading={loading} aria-label="刷新列表" onClick={()=>reload('ready')}>
         <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true"/>刷新

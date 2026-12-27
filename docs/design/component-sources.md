@@ -1,4 +1,4 @@
-# 设计稿组件来源 · v1.12
+# 设计稿组件来源 · v1.12.1
 
 本次以指定注册表实际返回的文件为准。共核对 56 个条目中按实际构建路径去重后的 119 个源码与样式文件，另核对 5 个官方示例头像。条目数包括 Foundation、动效参数和区块直接依赖。[来源清单](../../brand/design/component-sources.json) 记录每个地址、相对文件路径和 SHA-256。
 
@@ -49,6 +49,8 @@ SidebarRail 原始示例使用站内 `/media/people/` 地址。清单中的 `por
 ## 在当前机器复查
 
 [设计稿源码目录](../../brand/design/)保存 NeoLab 示例和来源清单。授权组件原件、回执、头像、应用入口、定制版 Demo 和 Vite 构建环境仅保留在本机，由 Git 忽略。只阅读离线稿时，打开 `brand/dist/NeoLab-Design-System.html` 即可。
+
+独立样稿使用 Tailwind CSS 4.3.5 和同版 `@tailwindcss/vite` 编译 Aceternity 3D Card 自带的工具类，仅扫描 `src/components/ui/3d-card.tsx`，不加载 Preflight。Arc 组件使用原有 Foundation 和 CSS Modules。
 
 在已配置上述文件的机器上，从仓库根目录执行 `npm --prefix brand/design run build`。构建直接读取示例源码，并核对组件原件。离线检查 `brand/design/NeoLab-Design-System.html` 后，用以下命令更新交付稿并核对两份 HTML 的摘要。
 

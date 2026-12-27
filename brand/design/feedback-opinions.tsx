@@ -23,7 +23,6 @@ export default function FeedbackOpinions() {
         <p className="fb-muted">选择有用或无用，再次点按可撤回评价。</p>
       </header>
       <ResponseFeedback
-        className="fb-answer"
         prompt="采纳了 Agent 的回答，就能直接发布到知识库吗？"
         model={{ name: 'NeoLab 知识助手', mark: <Bot size={16} strokeWidth={1.75} aria-hidden="true" /> }}
         copyText={null}
