@@ -1,0 +1,8 @@
+brand/
+.next/
+node_modules/
+out/
+dist/
+build/
+next-env.d.ts
+pnpm-lock.yaml
