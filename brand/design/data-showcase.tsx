@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActivityHeatmap } from '@/components/arc/activity-heatmap/activity-heatmap'
 import { Alert } from '@/components/arc/alert/alert'
 import { Badge } from '@/components/arc/badge/badge'
@@ -143,6 +143,8 @@ function Details({rows,status,choose}:{rows:Run[],status:string,choose:(s:string
 
 export default function DataShowcase({density}:{density:string}){
   const [range,setRange]=useState(presets[1].range)
+  const [dateReady,setDateReady]=useState(false)
+  useLayoutEffect(()=>setDateReady(true),[])
   const [who,setWho]=useState('全部 Agent')
   const [comparison,setComparison]=useState('previous')
   const [metric,setMetric]=useState(0)
@@ -174,8 +176,10 @@ export default function DataShowcase({density}:{density:string}){
     <div className="data-row data-facets">
       <SegmentedControl label="选择 Agent" value={who} options={scope} onValueChange={v=>{setWho(v);setStatus('')}}/>
       <div className="data-group">
-        <DateRangePicker label="统计日期" locale="zh-CN" weekStartsOn={1} value={range} onChange={changeRange}
-          presets={presets} minDate={dateOf(0)} maxDate={dateOf(lastDay)} months={1}/>
+        <div hidden={!dateReady}>
+          <DateRangePicker label="统计日期" locale="zh-CN" weekStartsOn={1} value={range} onChange={changeRange}
+            presets={presets} minDate={dateOf(0)} maxDate={dateOf(lastDay)} months={1}/>
+        </div>
         <SegmentedControl label="对比周期" value={comparison} options={compare} onValueChange={setComparison}/>
       </div>
     </div>
