@@ -1,6 +1,6 @@
 # Implementation Plan · 016 全栈工程脚手架初始化
 
-**Branch**　`dev`　|　**Date**　2026-12-27　|　**Spec**　[spec.md](spec.md)　|　**状态**　已确认，按任务实施
+**Branch**　`dev`　|　**Date**　2026-12-27　|　**Spec**　[spec.md](spec.md)　|　**状态**　已实施，2026-12-27 [用户验收通过](quickstart.md#用户验收)
 
 ## Summary
 

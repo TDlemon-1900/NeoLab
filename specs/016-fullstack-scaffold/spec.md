@@ -1,6 +1,6 @@
 # Feature Specification · 016 全栈工程脚手架初始化
 
-**Feature Branch**　`dev`　|　**Created**　2026-12-27　|　**Status**　2026-12-27 已确认范围和验收指标
+**Feature Branch**　`dev`　|　**Created**　2026-12-27　|　**Status**　2026-12-27 [用户验收通过](quickstart.md#用户验收)，016 已关闭
 
 **Input**　一期 V0.1.0 的第一份工单。开发者拿到仓库后，能独立启动正式 Web 工程、看到修改结果、发现配置错误并验证生产构建，同时保留已有品牌工作成果。
 
