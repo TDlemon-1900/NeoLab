@@ -1,15 +1,8 @@
-<!--
-Sync Impact Report
-- 版本变更 2.2.0 → 2.2.1
-- 清理历史样稿测试后，同步工程目录和可用命令。开发原则与测试要求不变。
-- 无新增或删除章节，无待办事项
--->
-
 # NeoLab 项目宪章
 
 本宪章规定 NeoLab 的项目原则、业务边界和交付流程。[AGENTS.md](../../AGENTS.md) 是 Codex 的读取入口，规定代理的编码、测试、沟通、实施和开源复用要求。[设计规范](../../DESIGN.md) 维护品牌、界面和交互细节。
 
-[核心原则](#核心原则) · [开发约定](#开发约定) · [技术与品牌](#技术与品牌) · [交付流程](#交付流程) · [治理](#治理)
+[核心原则](#核心原则) · [开发约定](#开发约定) · [技术与品牌](#技术与品牌) · [Web 工程基线](#web-工程基线) · [交付流程](#交付流程) · [治理](#治理)
 
 ## 核心原则
 
@@ -36,6 +29,12 @@ NeoLab 是企业重应用 Agent 管理与知识平台。首期管理研发部的
 ### VI. 开发约定与设计规范共同治理
 
 项目原则在本宪章修订，代理执行规范在 [AGENTS.md](../../AGENTS.md) 修订，视觉与体验标准在 [DESIGN.md](../../DESIGN.md) 修订。宪章和设计规范分别维护版本。按[治理](#治理)同步相关引用，避免重复维护同一条规则。
+
+### VII. TypeScript 一体化全栈与模块化单体
+
+NeoLab Web 采用单仓库、单个 Next.js 应用。前后端使用 TypeScript，共享类型和数据契约，统一构建与部署。
+代码按功能模块组织，跨模块只通过公开接口调用。页面和 HTTP 接口负责交互与协议处理，业务规则放在服务端模块中，数据访问由服务端封装。
+这些边界使各模块可以独立演进，避免在同一应用内重复实现接口和权限规则。
 
 ## 开发约定
 
@@ -80,7 +79,54 @@ NeoLab 是企业重应用 Agent 管理与知识平台。首期管理研发部的
 - 平台只收录符合要求的 Agent。Agent 开发和业务能力由提供方负责。接入外部模型或 API 时，只管理接入契约、授权、配额、状态和反馈。
 - 现有仓库保存品牌互动预览、Three.js 角色、Allo 字标和离线构建。Three.js、esbuild、Allo 的升级、替换或移除须在方案中说明原因、影响和验证方式。
 
-### 工程基线
+### Web 工程基线
+
+本节规定正式 Web 应用的技术选型。业务范围、角色和交付顺序由后续规划及功能规格确定。
+下表记录首次建项的版本基线。初始化时通过工程配置、`package.json` 和 `pnpm-lock.yaml` 固定实际版本并验证兼容性。
+兼容补丁随依赖文件维护。变更架构原则或更换核心技术栈时，按[治理](#治理)修订宪章。
+
+| 层次 | 技术选型 | 使用约定 |
+| --- | --- | --- |
+| 运行与构建 | Node.js 26 LTS、pnpm 11.x、TypeScript 6.0.3 | ES Modules，开启 `strict`，使用 Turbopack 构建 |
+| 应用框架 | Next.js 16.5.3、React 与 React DOM 19.3.1 | App Router，路由分组、嵌套布局和持久化布局 |
+| 界面 | Tailwind CSS 4.3.5、CSS Modules、CSS Variables、Motion 15.x | 按[Web 界面架构](#web-界面架构)划分样式和组件职责 |
+| 输入与表单 | Zod 4.x、React Hook Form 7.x | 前后端共享 Schema，复杂表单使用 React Hook Form |
+| 身份认证 | Better Auth 1.7.x、Prisma 适配器 | 数据库会话，服务端执行角色和资源授权 |
+| 数据存储 | PostgreSQL 17.x、Prisma 7.10.1、`pg` | `prisma`、`@prisma/client`、`@prisma/adapter-pg` 三者版本对齐 |
+
+### 服务端与数据边界
+
+- **读写路径**　服务端组件直接调用业务模块读取数据。应用内部写操作使用 Server Actions，对外 REST API 使用 Route Handlers。两类入口复用同一套服务端业务规则，应用内部无需经 HTTP 调用自身。
+- **输入校验**　外部输入在服务端入口用 Zod 校验一次，内部传递已校验的类型。客户端校验用于即时反馈。数据库连接、凭据和仅限服务端的实现不得进入客户端包。
+- **会话与授权**　Better Auth 管理密码和可撤销的数据库会话。会话 Cookie 使用 `HttpOnly`，按访问场景设置 `SameSite`，生产 HTTPS 环境启用 `Secure`。每个受保护的读写操作均在服务端核对会话、企业范围、角色权限（RBAC）和目标资源的访问权。
+- **持久化与审计**　通过 Prisma Client 访问数据库，用 Prisma Migrate 管理结构变更。跨表一致性操作使用 PostgreSQL 事务。关键变更及对应审计记录在同一事务中提交，审计记录与应用运行日志分开保存。Prisma Studio 仅用于本地开发。
+
+### Web 界面架构
+
+- **渲染与缓存**　默认使用 React Server Components（RSC）。按页面选择静态生成（SSG）或请求时服务端渲染（SSR），交互区域按需使用客户端组件和客户端渲染（CSR）。局部异步内容采用 Suspense 和流式渲染。启用 Cache Components 前声明缓存范围、有效期和失效条件，用户或企业私有数据不得进入跨权限共享缓存。
+- **状态**　服务端数据优先使用 Next.js 原生数据获取。客户端先用 `useState`、`useReducer` 和 Context，需要在客户端协调多处数据刷新和缓存失效时再评估 TanStack Query。
+- **组件来源**　Landing Page 使用 Aceternity UI，Dashboard 使用 Arc UI 与 Arc Pro。通过 Arc MCP 与 Skills 核对组件和公开接口，通过 shadcn CLI 与 Registry 按需获取源码。沿用[已核验的组件清单](../../docs/design/component-sources.md)和 Arc V1 基线，V2 单独评估后统一升级。保留原件，业务适配通过组合和公开接口实现。受许可源码进入仓库前核对商业使用与分发条款。
+- **样式隔离**　按 [NeoLab 设计规范](../../DESIGN.md) 通过 CSS Variables 统一设计变量。官网使用 Tailwind CSS，限制 Preflight 的作用范围。工作台使用 CSS Modules，入口显式加载 Arc Foundation，再加载项目样式。使用 `data-theme`、`data-accent` 和 `data-arc-density` 控制主题、强调色和密度。
+- **排版与交互**　Allo 用于品牌，Geist、Inter 和 Noto Sans SC 按设计规范分工。中文字体按字符范围分包，设置 `font-display: swap` 和回退字体。采用 Lucide React、Motion 和原生 CSS，使用 Grid、Flexbox 和容器查询适配布局。按 WCAG 2.2 AA 验收，覆盖键盘、焦点、对比度、文字缩放和减少动态效果。
+
+### 开发与交付环境
+
+| 阶段 | 工程约定 |
+| --- | --- |
+| 本地开发 | Web 在本机 Node.js 上运行。Docker Compose 管理 PostgreSQL，Docker Volume 持久化数据。通过 `.env.local` 提供本地配置，在服务启动时用 Zod 校验环境变量。 |
+| 工程质量 | 独立运行 ESLint Flat Config、Prettier 和 `tsc --noEmit`。按[测试约定](../../AGENTS.md#编码与测试)使用 Vitest 验证纯逻辑，集成测试连接隔离的真实 PostgreSQL，关键流程使用 Playwright。随正式功能引入相关测试。 |
+| 应用运行 | Pino 输出结构化 JSON 日志，提供 HTTP 健康检查。日志排除密码、密钥、会话凭据及敏感业务正文。 |
+| 持续集成 | 工程稳定后启用 GitHub Actions，构建镜像并标记版本，保留可回退的发布记录。 |
+| 生产部署 | 部署阶段采用 Next.js `standalone` 输出、Docker、Docker Compose 和 Nginx。敏感配置通过运行时环境变量或 Docker Secrets 注入，不写入镜像。 |
+| 生产运维 | 日志接入 Loki 或企业已有平台。Prometheus 和 Grafana 用于监控告警。使用 `pg_dump` 定期备份，以 `pg_restore` 在隔离环境演练恢复并核对数据。 |
+
+基础工程仅引入当前场景需要的依赖。出现独立部署、多应用协作、企业身份集成或专门的数据处理需求时，
+在相关 `plan.md` 中说明现有方案的具体限制和引入成本。独立后端框架、微服务、Monorepo 工具、Kubernetes、
+OIDC/SAML、Redis、消息队列、后台任务系统、对象存储、全文或向量检索、全局状态库、GraphQL 和 tRPC 均按需评估。
+
+### 品牌预览工程基线
+
+以下约定仅适用于现有[品牌互动预览](../../README.md#入口)及离线构建，保留原有工具链。
 
 - 运行环境：Node.js，ES modules
 - 3D 渲染：Three.js `0.180.0`
@@ -124,7 +170,7 @@ npm run dev
 本项目使用 GitHub Spec-Kit 1.5.1 及 Codex skills。正式功能开发采用原生工作流，保留规格与方案审批，功能文档存入 `specs/<编号>-<功能名>/`。日常维护和局部修改沿用相关规格，按需调用对应技能。需求发生变化时先更新规格和任务。
 
 - `$speckit-specify` 编写或更新 `spec.md`，仅在存在高影响歧义时用 `$speckit-clarify` 澄清。
-- `$speckit-plan` 形成 `plan.md`，覆盖方案、数据、接口、边界和风险，复用已有调研。需要专项需求检查时用 `$speckit-checklist` 生成清单。
+- `$speckit-plan` 形成 `plan.md`，覆盖方案、数据、接口、边界和风险，复用已有调研。Web 功能在原生 `Constitution Check` 中核对[工程基线](#web-工程基线)涉及的模块依赖、权限、数据与界面约束，记录偏离项及理由。需要专项需求检查时用 `$speckit-checklist` 生成清单。
 - `$speckit-tasks` 在 `tasks.md` 列出依赖、验收关联与状态。复杂功能实施前可用 `$speckit-analyze` 只读检查一致性。
 - `$speckit-implement` 按任务实施并更新完成状态。正式功能缺少规格、方案或任务时先补齐。
 - 收口以已确认的需求与验收条件为准。需要核对实现差距时调用一次 `$speckit-converge`。修复影响验收的缺口并针对性复验。范围外的优化单独记录，不自动扩大任务或循环执行收口。
@@ -138,4 +184,4 @@ npm run dev
 - **审查**　沿用 Spec-Kit 原生工作流和模板。在规格、计划与交付时核对适用规则、实现及验收结果，记录实际影响和未解决事项。
 - **冲突和恢复**　宪章优先。出现冲突时，暂停受影响的实现，明确裁决后再继续。例外需说明批准依据、范围和退出条件。废弃或恢复规则时，保留历史依据并同步现行入口。
 
-**版本**：2.2.1 | **批准日期**：2026-12-25 | **最后修订日期**：2026-12-26 | [本次维护记录](../../specs/014-govern-design-docs/tasks.md#2026-12-26-维护记录) | [上次变更工单](../../specs/015-automate-sdd/tasks.md)
+**版本**：2.3.0 | **批准日期**：2026-12-25 | **最后修订日期**：2026-12-26 | [本次架构决策](#web-工程基线) | [历史维护记录](../../specs/014-govern-design-docs/tasks.md#2026-12-26-维护记录) | [原生流程调整](../../specs/015-automate-sdd/tasks.md)
