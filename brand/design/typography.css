@@ -1,0 +1,88 @@
+:root {
+  --font-cn: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: Inter, var(--font-cn);
+  --font-display: Geist, var(--font-cn);
+  --font-brand: Allo, var(--font-cn);
+  --font-code: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --type-hero: 700 4rem/1.25 var(--font-display);
+  --type-display: 500 2.5rem/1.3 var(--font-display);
+  --type-page: 500 1.75rem/calc(40 / 28) var(--font-display);
+  --type-section: 500 1.375rem/calc(32 / 22) var(--font-body);
+  --type-card: 500 1.0625rem/calc(26 / 17) var(--font-body);
+  --type-reading: 400 1rem/1.75 var(--font-body);
+  --type-body: 400 .9375rem/1.6 var(--font-body);
+  --type-panel: 500 .875rem/calc(22 / 14) var(--font-body);
+  --type-label: 500 .8125rem/calc(20 / 13) var(--font-body);
+  --type-caption: 400 .75rem/1.5 var(--font-body);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --type-hero: 700 2.5rem/1.3 var(--font-display);
+    --type-display: 500 2.125rem/calc(46 / 34) var(--font-display);
+  }
+}
+
+.neo-heading, .neo-prose :is(h2, h3, h4) {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-kerning: normal;
+  letter-spacing: normal;
+}
+
+.neo-heading:lang(en) {
+  letter-spacing: -.025em;
+}
+
+.neo-prose {
+  font: var(--type-reading);
+  max-inline-size: 40em;
+  max-inline-size: 40ic;
+  text-align: start;
+  text-autospace: normal;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.neo-prose:lang(en) {
+  max-inline-size: 65ch;
+  line-height: 1.6;
+}
+
+.neo-prose :is(p, ul, ol) {
+  margin-block: 0;
+  text-wrap: pretty;
+}
+
+.neo-prose :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-block-start: .875em;
+}
+
+.neo-prose > :is(h2, h3, h4) {
+  margin-block: 1.5rem .375rem;
+}
+
+.neo-prose > :first-child {
+  margin-block-start: 0;
+}
+
+.neo-prose code, .neo-version {
+  font-family: var(--font-code);
+  font-size: .9em;
+  text-autospace: no-autospace;
+}
+
+.neo-unit, .neo-version, .neo-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.neo-phrase {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: baseline;
+}
+
+.neo-unit, .neo-version {
+  white-space: nowrap;
+}

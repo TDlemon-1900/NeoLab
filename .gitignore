@@ -1,6 +1,14 @@
 node_modules/
 .DS_Store
 dist/
+/.next/
+/out/
+/build/
+/next-env.d.ts
+*.tsbuildinfo
+*.log
+.env*
+!.env.example
 # Keep Spec-Kit generated Codex skills versioned while ignoring other agent-local state
 .agents/*
 !.agents/skills/
