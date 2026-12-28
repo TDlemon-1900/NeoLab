@@ -264,13 +264,14 @@ test('原进程在停启及保留数据卷重建后恢复，未知提交先读�
     expect(offline).toBeLessThanOrEqual(5000)
     if (i === 0) {
       for (const [port, pattern] of [
-        [3000, /<h1[^>]*>NeoLab<\/h1>/],
+        [3000, /<h1[^>]*>管理团队的 Agent 与知识<\/h1>/],
         [24173, /ACT[\s\S]*CONNECT[\s\S]*THINK/],
       ] as const) {
         const response = await fetch('http://127.0.0.1:' + port)
         const content = await response.text()
         source.checkOutput(content)
         expect(response.status).toBe(200)
+        if (port === 3000) expect(content).toContain('NeoLab')
         expect(content).toMatch(pattern)
         console.log('A7', port, response.status)
       }
