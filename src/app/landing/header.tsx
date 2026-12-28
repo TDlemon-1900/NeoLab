@@ -12,20 +12,32 @@ export default function LandingLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     const preview = document.getElementById('preview')!
     const capabilities = document.getElementById('capabilities')!
+    const sectionStyle = getComputedStyle(preview)
 
     function update() {
-      const line = window.innerHeight / 3
+      const margin = parseFloat(sectionStyle.scrollMarginTop)
+      const line = Math.max(window.innerHeight / 3, margin + 1)
+      const previewTop = preview.getBoundingClientRect().top
       const end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
-      if (window.scrollY < 1) setCurrent('')
-      else if (end || capabilities.getBoundingClientRect().top <= line) setCurrent('capabilities')
-      else if (preview.getBoundingClientRect().top <= line) setCurrent('preview')
+      const target = window.location.hash.slice(1)
+      if (
+        end &&
+        previewTop >= margin - 1 &&
+        (target === preview.id || target === capabilities.id)
+      ) {
+        setCurrent(target)
+      } else if (window.scrollY < 1) setCurrent('')
+      else if (end || capabilities.getBoundingClientRect().top <= line) setCurrent(capabilities.id)
+      else if (previewTop <= line) setCurrent(preview.id)
       else setCurrent('')
     }
 
     update()
+    window.addEventListener('hashchange', update)
     window.addEventListener('scroll', update)
     window.addEventListener('resize', update)
     return () => {
+      window.removeEventListener('hashchange', update)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }

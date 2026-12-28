@@ -48,6 +48,28 @@ test('直接打开、刷新、前进后退均保留章节和阅读位置', async
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
 })
 
+for (const [width, height, zoom] of [
+  [1024, 1366, 100],
+  [2560, 1440, 100],
+  [667, 320, 100],
+  [844, 390, 200],
+]) {
+  test(`章节标记跟随锚点和历史返回 · ${width} × ${height} · ${zoom}%`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    if (zoom === 200) await page.addStyleTag({ content: 'html{font-size:200% !important}' })
+    await page.evaluate(() => document.fonts.ready)
+    const current = page.locator('nav [aria-current]')
+    for (const id of ['preview', 'capabilities', 'preview']) {
+      await page.locator('nav a[href="#' + id + '"]').click()
+      await expect(page.locator('#' + id + ' h2')).toBeInViewport()
+      await expect(current).toHaveAttribute('href', '#' + id)
+    }
+    await page.goBack()
+    await expect(current).toHaveAttribute('href', '#capabilities')
+  })
+}
+
 test('未知锚点不触发自动滚动，自然滚动只更新当前章节', async ({ page }) => {
   await page.goto('/#unknown')
   await page.evaluate(() => document.fonts.ready)
