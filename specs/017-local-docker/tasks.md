@@ -1,6 +1,6 @@
 # Tasks · 017 本地 Docker 开发环境
 
-**状态**　草案，待用户确认。0/12 项实施任务完成。下列任务仅在用户批准范围、方案和验收标准后执行。
+**状态**　2026-12-28 完成 12/12 项任务，开发验证和用户逐项验收均为 9/9 通过，017 已关闭。见[用户验收](quickstart.md#用户验收)和[开发验收记录](quickstart.md#验收记录)。
 
 **依据**　[规格](spec.md) · [方案](plan.md) · [选型依据](research.md) · [配置与生命周期](data-model.md) · [命令约定](contracts/local-docker.md) · [验收步骤与记录](quickstart.md)
 
@@ -8,12 +8,12 @@
 
 ## Phase 1 · Setup
 
-- [ ] T001 按 `specs/017-local-docker/quickstart.md` 的 A0 核对本机引擎、Compose、宿主机客户端、已有资源与 3 个端口，记录两处页面基线。确认官方 PostgreSQL 17.x 补丁、架构与摘要，单列首次获取时间。关联 FR-001、FR-006、FR-007、SC-001、SC-006、SC-007。
+- [X] T001 按 `specs/017-local-docker/quickstart.md` 的 A0 核对本机引擎、Compose、宿主机客户端、已有资源与 3 个端口，记录两处页面基线。确认官方 PostgreSQL 17.x 补丁、架构与摘要，单列首次获取时间。关联 FR-001、FR-006、FR-007、SC-001、SC-006、SC-007。
 
 ## Phase 2 · Foundational
 
-- [ ] T002 [P] 在 `.env.example` 保留 Web 配置，按 `specs/017-local-docker/data-model.md` 的 `LocalDatabase.password` 增加留空的 `NEOLAB_POSTGRES_PASSWORD`。核对 `.gitignore` 已忽略 `.env.local`，准备仅本轮使用的隔离配置。关联 FR-004、SC-004。
-- [ ] T003 [P] 在 `compose.yaml` 定义单个 PostgreSQL 17 服务、锁定镜像、固定回环映射、项目命名卷和 TCP 健康检查。按 `specs/017-local-docker/data-model.md` 的 `LocalDatabase.password` 对密码做必填非空插值并仅映射到数据库初始化字段。关联 FR-001、FR-002、FR-003、FR-004、FR-005、FR-006、SC-001、SC-002、SC-003、SC-004、SC-005、SC-006。
+- [X] T002 [P] 在 `.env.example` 保留 Web 配置，按 `specs/017-local-docker/data-model.md` 的 `LocalDatabase.password` 增加留空的 `NEOLAB_POSTGRES_PASSWORD`。核对 `.gitignore` 已忽略 `.env.local`，在 `.dockerignore` 排除私有配置及构建产物，准备仅本轮使用的隔离配置。关联 FR-004、SC-004。
+- [X] T003 [P] 在 `compose.yaml` 定义单个 PostgreSQL 17 服务、锁定镜像、固定回环映射、项目命名卷和 TCP 健康检查。按 `specs/017-local-docker/data-model.md` 的 `LocalDatabase.password` 对密码做必填非空插值并仅映射到数据库初始化字段。关联 FR-001、FR-002、FR-003、FR-004、FR-005、FR-006、SC-001、SC-002、SC-003、SC-004、SC-005、SC-006。
 
 **检查点**　T002、T003 完成后，先用隔离配置进行静默校验，核对范围和资源归属，再进入运行验证。
 
@@ -21,28 +21,28 @@
 
 **目标与独立测试**　在干净副本准备配置，用一次启动命令取得健康状态，并从宿主机完成真实查询。覆盖 AC-01 至 AC-03。
 
-- [ ] T004 [US1] 根据 `specs/017-local-docker/contracts/local-docker.md` 在 `README.md` 写明本机前提、配置合并、镜像准备、启动、状态、日志和宿主机连接方法。注明 Web 可独立运行。关联 FR-001、FR-002、SC-001、SC-002。
-- [ ] T005 [US1] 依照 `README.md` 在首轮隔离项目执行 A1、A2，记录首次启动至查询的 M1 样本、地址绑定、10 次认证结果、3 次重复启动及标记。将结果写入 `specs/017-local-docker/quickstart.md`，保留该实例供 T007 复用。关联 FR-001、FR-002、FR-003、FR-007、SC-001、SC-002、SC-007。
+- [X] T004 [US1] 根据 `specs/017-local-docker/contracts/local-docker.md` 在 `README.md` 写明本机前提、配置合并、镜像准备、启动、状态、日志和宿主机连接方法。注明 Web 可独立运行。关联 FR-001、FR-002、SC-001、SC-002。
+- [X] T005 [US1] 依照 `README.md` 在首轮隔离项目执行 A1、A2，记录首次启动至查询的 M1 样本、地址绑定、10 次认证结果、3 次重复启动及标记。将结果写入 `specs/017-local-docker/quickstart.md`，保留该实例供 T007 复用。关联 FR-001、FR-002、FR-003、FR-007、SC-001、SC-002、SC-007。
 
 ## Phase 4 · User Story 2 · 停启与保卷重建（P1）
 
 **目标与独立测试**　给定可访问的隔离实例，提交本轮标记，分别停启和保卷重建，核对实例标识、卷、数据及原页面。覆盖 AC-04 至 AC-06。
 
-- [ ] T006 [US2] 按 `specs/017-local-docker/data-model.md` 的生命周期在 `README.md` 补充日常停启和保卷重建说明，区分开发数据与验收资源。关联 FR-001、FR-003、FR-006、SC-003、SC-006。
-- [ ] T007 [US2] 在 `specs/017-local-docker/quickstart.md` 记录首轮 A3 和 A6 页面结果，再串行完成另外两轮 A1、A3。汇总 3 轮停启、3 轮保卷重建、6 次数据比对和 M1 的两组原始耗时，保留最后一轮实例。关联 FR-001、FR-002、FR-003、FR-006、FR-007、SC-001、SC-003、SC-006、SC-007。
+- [X] T006 [US2] 按 `specs/017-local-docker/data-model.md` 的生命周期在 `README.md` 补充日常停启和保卷重建说明，区分开发数据与验收资源。关联 FR-001、FR-003、FR-006、SC-003、SC-006。
+- [X] T007 [US2] 在 `specs/017-local-docker/quickstart.md` 记录首轮 A3 和 A6 页面结果，再串行完成另外两轮 A1、A3。汇总 3 轮停启、3 轮保卷重建、6 次数据比对和 M1 的两组原始耗时，保留最后一轮实例。关联 FR-001、FR-002、FR-003、FR-006、FR-007、SC-001、SC-003、SC-006、SC-007。
 
 ## Phase 5 · User Story 3 · 配置和启动故障恢复（P2）
 
 **目标与独立测试**　在隔离副本中按 A4、A5 逐个引入故障，每次独立恢复。覆盖 AC-07 至 AC-10。
 
-- [ ] T008 [US3] 在 `README.md` 写明运行引擎不可达、端口被占用、缺失和空密码，以及存量卷凭据不匹配时的判断与恢复方法。关联 FR-001、FR-004、FR-005、SC-004、SC-005。
-- [ ] T009 [US3] 按 `specs/017-local-docker/quickstart.md` 执行 A4、A5。记录 5 种故障及恢复结果、原数据与监听者对照、脱敏证据。确保没有改动原上下文或借用用户数据。关联 FR-002、FR-004、FR-005、FR-006、SC-004、SC-005、SC-006。
+- [X] T008 [US3] 在 `README.md` 写明运行引擎不可达、端口被占用、缺失和空密码，以及存量卷凭据不匹配时的判断与恢复方法。关联 FR-001、FR-004、FR-005、SC-004、SC-005。
+- [X] T009 [US3] 按 `specs/017-local-docker/quickstart.md` 执行 A4、A5。记录 5 种故障及恢复结果、原数据与监听者对照、脱敏证据。确保没有改动原上下文或借用用户数据。关联 FR-002、FR-004、FR-005、FR-006、SC-004、SC-005、SC-006。
 
 ## Phase 6 · Polish & Cross-Cutting Concerns
 
-- [ ] T010 依据 `specs/017-local-docker/quickstart.md` 完成 M2 和 M3，汇总 100 次查询、120 组资源样本、峰值和重启次数。与 M1 一同对照预算，保留所有异常。关联 FR-002、FR-007、SC-007、SC-008、SC-009。
-- [ ] T011 完成 `specs/017-local-docker/quickstart.md` 的 A6 资源核对，按归属回收本轮临时资源。依 `README.md` 在 `.env.local` 仅补缺失值，启动日常开发项目并核对本机连接。检查既有页面、文件、资源及开发数据保留情况。关联 FR-001、FR-002、FR-004、FR-006、SC-001、SC-004、SC-006。
-- [ ] T012 在 `specs/017-local-docker/quickstart.md` 分项登记 SC-001 至 SC-009 的证据和判定，检查待交付材料中的测试密码匹配数，更新 `specs/017-local-docker/tasks.md`。开发验证和用户确认分开记录。关联 FR-004、FR-007、SC-004、SC-007、SC-008、SC-009。
+- [X] T010 依据 `specs/017-local-docker/quickstart.md` 完成 M2 和 M3，汇总 100 次查询、120 组资源样本、峰值和重启次数。与 M1 一同对照预算，保留所有异常。关联 FR-002、FR-007、SC-007、SC-008、SC-009。
+- [X] T011 完成 `specs/017-local-docker/quickstart.md` 的 A6 资源核对，按归属回收本轮临时资源。依 `README.md` 在 `.env.local` 仅补缺失值，启动日常开发项目并核对本机连接。检查既有页面、文件、资源及开发数据保留情况。关联 FR-001、FR-002、FR-004、FR-006、SC-001、SC-004、SC-006。
+- [X] T012 在 `specs/017-local-docker/quickstart.md` 分项登记 SC-001 至 SC-009 的证据和判定，检查待交付材料中的测试密码匹配数，更新 `specs/017-local-docker/tasks.md`。开发验证和用户确认分开记录。关联 FR-004、FR-007、SC-004、SC-007、SC-008、SC-009。
 
 ## Dependencies & Execution Order
 
