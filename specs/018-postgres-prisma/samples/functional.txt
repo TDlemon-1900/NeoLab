@@ -1,0 +1,84 @@
+✓ tests/database/access.test.ts > 拒绝缺失、格式错误或身份错误的连接配置 0 2ms
+ ✓ tests/database/access.test.ts > 拒绝缺失、格式错误或身份错误的连接配置 1 0ms
+ ✓ tests/database/access.test.ts > 拒绝缺失、格式错误或身份错误的连接配置 2 0ms
+ ✓ tests/database/access.test.ts > 错误密码被拒绝，更正地址后使用应用身份 45ms
+ ✓ tests/database/access.test.ts > 应用可以读写授权数据，不能改动结构或迁移历史 127ms
+A1 1 neolab018qaaac69b12d75d deploy=0 replay=0 status=0 e6f0e2e8f9576b33332b18fd003c2ddcbff1477e1d1fdce44bf5393f89c84103
+ ✓ tests/database/access.test.ts > 空库初始化及迁移重放 1 1274ms
+A1 2 neolab018qa50a7c2bb45d2 deploy=0 replay=0 status=0 e6f0e2e8f9576b33332b18fd003c2ddcbff1477e1d1fdce44bf5393f89c84103
+ ✓ tests/database/access.test.ts > 空库初始化及迁移重放 2 7677ms
+A1 3 neolab018qa5da757f531e7 deploy=0 replay=0 status=0 e6f0e2e8f9576b33332b18fd003c2ddcbff1477e1d1fdce44bf5393f89c84103
+ ✓ tests/database/access.test.ts > 空库初始化及迁移重放 3 8854ms
+ ✓ tests/database/access.test.ts > 一千条明细完整读写，按复合游标遍历二十页 52ms
+ ✓ tests/database/access.test.ts > 提交、唯一性冲突和外键失败各十次，独立连接验证原子性 166ms
+A4 1 limit 10 wait_ms 2001.767
+A4 2 limit 10 wait_ms 2000.632
+A4 3 limit 10 wait_ms 2001.175
+ ✓ tests/database/access.test.ts > 十次重载始终共用一个池，三次耗尽后均可恢复 66211ms
+A5 neolab018qaaac69b12d75d_pgdata pid 39590
+A7 3000 200
+A7 24173 200
+A5 1 a1b9fcc0f78e a1b9fcc0f78e 1.926 156.514 b1d9021ffabbe9d6534726410545b68b3847cdcded780e452c96e2f6d4e8edc8
+A5 2 a1b9fcc0f78e a1b9fcc0f78e 0.837 146.755 f8962155fbe5a83771b01db112d1b70fd96ec4895e80f3bebf240c5ffca6b049
+A5 3 a1b9fcc0f78e a1b9fcc0f78e 0.576 140.964 1771191564282b3a81a05b4a29cbe05e6e13df7df0248df4e6ceed3afbe2f13d
+A5 4 a1b9fcc0f78e 211b79e91e7f 0.843 152.686 01fad000271fec137987edf11fdbc2a8d1ecc4491f98119af0ae7ccd2fc74a71
+A5 5 211b79e91e7f 2bb771833627 1.322 153.315 ed469fe289edc797537c313238f73a8bf5c02478069b8ae17ea3af42d972c9a4
+A5 6 2bb771833627 77587272af99 0.637 151.114 bb925bcce48fc9218afd2a5d6abf697085285618e4a99b8df84c3db67dacc215
+ ✓ tests/database/access.test.ts > 原进程在停启及保留数据卷重建后恢复，未知提交先读回 34769ms
+A6 neolab018qa65cdb80bb3d1 neolab018qadb981eca2233 backup_ms 227.879 bytes 535989 b75b29bd9946a7795f48003dfadf83b98e685e42fd185c95138b4db6af4aa7c5
+ ✓ tests/database/restore.test.ts > 来源和日常库均在连接前拒绝 1ms
+ ✓ tests/database/restore.test.ts > 损坏的归档在还原前拒绝，目标仍为空 56ms
+ ✓ tests/database/restore.test.ts > 目标非空时拒绝重写 314ms
+A6 restore_ms 526.134 [
+  '100|275ff9a25cce9b8ae4c6405ae3d70f726f68ec54fd830e0888f40b53aa416c4d',
+  '100000|bf2751d601c52cecaba2325c8be06cd62db83533d21afbbb4a5b190765e06cbc',
+  '1|efb1b3329895d74a6f0e7c61044bbd950a7bcd7764372a9d5e776768ee05d6a5'
+]
+ ✓ tests/database/restore.test.ts > 从备份时点完整还原十万条明细、关联、权限和迁移历史 1387ms
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  14:17:11
+   Duration  142.16s (tests 100%)
+
+T020 · 修复前复现（3 项）
+ × tests/database/access.test.ts > 已有迁移历史误授权时停止初始化，保留现场 183ms
+ × tests/database/access.test.ts > 原进程在停启及保留数据卷重建后恢复，未知提交先读回 34541ms
+ × tests/database/restore.test.ts > 只有 pgx 自定义模式的库也属于非空目标 594ms
+      Tests  3 failed | 15 skipped (18)
+   Start at  15:04:41
+   Duration  56.05s (tests 100%)
+
+T020 · 修复后针对性复验（11 项）
+ ✓ tests/database/access.test.ts > 应用可以读写授权数据，不能改动结构或迁移历史 165ms
+A1 1 neolab018qa92c34e9d68b0 deploy=0 replay=0 status=0 e6f0e2e8f9576b33332b18fd003c2ddcbff1477e1d1fdce44bf5393f89c84103
+ ✓ tests/database/access.test.ts > 空库初始化及迁移重放 1 1254ms
+A1 2 neolab018qa210084e89dca deploy=0 replay=0 status=0 e6f0e2e8f9576b33332b18fd003c2ddcbff1477e1d1fdce44bf5393f89c84103
+ ✓ tests/database/access.test.ts > 空库初始化及迁移重放 2 7577ms
+A1 3 neolab018qafcd65cfd6a3a deploy=0 replay=0 status=0 e6f0e2e8f9576b33332b18fd003c2ddcbff1477e1d1fdce44bf5393f89c84103
+ ✓ tests/database/access.test.ts > 空库初始化及迁移重放 3 8735ms
+ ✓ tests/database/access.test.ts > 已有迁移历史误授权时停止初始化，保留现场 242ms
+A5 neolab018qa92c34e9d68b0_pgdata pid 57532
+A7 3000 200
+A7 24173 200
+A5 1 223f90f53dce 223f90f53dce 1.905 153.373 f10fa5fdf5112783ec6b6ea9173358d50601ea4b8a3d93e1e940da51a824d5d0
+A5 2 223f90f53dce 223f90f53dce 1.290 148.079 6b0c5477398e4f0d7831f085e7de66b25d6a697b42a49a146657e18612fa2157
+A5 3 223f90f53dce 223f90f53dce 1.002 146.395 638c493996f5f42060ffb92c016f406602b196b2680bff5aa7d1ab4c62fe56de
+A5 4 223f90f53dce aafd2bc71b5d 0.828 146.896 318c3fe7794e00de89cddb59341ff2bf9c2a771e38b55162eaa323bd09de6ef3
+A5 5 aafd2bc71b5d 7a0d3fc07822 0.852 150.418 b0190455682024b7ed07d7243498f1c15a6d6c8048375334e166ca769dda8d9f
+A5 6 7a0d3fc07822 602fbd590dad 0.794 134.461 7d3aeacca8674445c52a58f33ec675fac987b3ab680b58b6aac2107330c528b5
+ ✓ tests/database/access.test.ts > 原进程在停启及保留数据卷重建后恢复，未知提交先读回 34600ms
+A6 neolab018qa4b99f37f29e6 neolab018qacccbddb35e91 backup_ms 223.563 bytes 535992 4172461318de141d1a9b088d614d71a734f3074966d9ff791708695f9e046b3a
+ ✓ tests/database/restore.test.ts > 来源和日常库均在连接前拒绝 1ms
+ ✓ tests/database/restore.test.ts > 损坏的归档在还原前拒绝，目标仍为空 55ms
+ ✓ tests/database/restore.test.ts > 目标非空时拒绝重写 322ms
+ ✓ tests/database/restore.test.ts > 只有 pgx 自定义模式的库也属于非空目标 319ms
+A6 restore_ms 531.439 [
+  '100|275ff9a25cce9b8ae4c6405ae3d70f726f68ec54fd830e0888f40b53aa416c4d',
+  '100000|bf2751d601c52cecaba2325c8be06cd62db83533d21afbbb4a5b190765e06cbc',
+  '1|9ba50b9c229c78f1519ae1ff89b3e8206c14d0ab486f215092ac86638576c5ba'
+]
+ ✓ tests/database/restore.test.ts > 从备份时点完整还原十万条明细、关联、权限和迁移历史 1374ms
+ Test Files  2 passed (2)
+      Tests  11 passed | 7 skipped (18)
+   Start at  15:05:50
+   Duration  75.06s (tests 100%)

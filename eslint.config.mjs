@@ -4,10 +4,18 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import ts from 'typescript-eslint'
 
 export default defineConfig(
-  globalIgnores(['brand/**', '.next/**', 'out/**', 'dist/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores([
+    'brand/**',
+    '.next/**',
+    'out/**',
+    'dist/**',
+    'build/**',
+    'next-env.d.ts',
+    'src/generated/prisma/**',
+  ]),
   js.configs.recommended,
   {
-    files: ['src/**/*.{ts,tsx}', 'next.config.ts'],
+    files: ['src/**/*.{ts,tsx}', 'tests/database/**/*.ts', '*.config.ts'],
     extends: [ts.configs.recommended, next.configs['core-web-vitals']],
     rules: {
       'no-restricted-imports': [

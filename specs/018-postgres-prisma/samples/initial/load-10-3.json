@@ -1,0 +1,60 @@
+{
+  "users": 10,
+  "round": 3,
+  "metrics": [
+    {
+      "op": "key",
+      "count": 10932,
+      "p50": 1.641,
+      "p95": 4.981,
+      "p99": 8.262
+    },
+    {
+      "op": "index",
+      "count": 10934,
+      "p50": 2.85,
+      "p95": 5.913,
+      "p99": 8.849
+    },
+    {
+      "op": "page",
+      "count": 10932,
+      "p50": 3.246,
+      "p95": 6.531,
+      "p99": 9.436
+    },
+    {
+      "op": "write",
+      "count": 10932,
+      "p50": 4.567,
+      "p95": 9.055,
+      "p99": 12.093
+    },
+    {
+      "op": "transaction",
+      "count": 10932,
+      "p50": 6.538,
+      "p95": 11.048,
+      "p99": 14.474
+    }
+  ],
+  "errors": 0,
+  "slow": [],
+  "throughput": 182.20666666666668,
+  "borrows": 54662,
+  "wait95": 0.049,
+  "utilization": 7.0115827,
+  "usage": {
+    "count": 60,
+    "health": "healthy 0",
+    "ram95": 97.19250944,
+    "peak": 105.0673152,
+    "cpu95": 15.63
+  },
+  "borrowed": 0,
+  "waiting": 0,
+  "idleTransactions": 0,
+  "deadlockCount": 0,
+  "missingWrites": 0,
+  "incorrectWrites": 0
+}

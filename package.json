@@ -11,11 +11,14 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3000",
     "typecheck": "tsc --noEmit -p tsconfig.web.json",
-    "lint": "eslint src next.config.ts eslint.config.mjs --max-warnings=0",
-    "format:check": "prettier --check src next.config.ts eslint.config.mjs package.json tsconfig.web.json .prettierrc.json"
+    "lint": "eslint src tests/database next.config.ts prisma.config.ts vitest.config.ts eslint.config.mjs --max-warnings=0",
+    "format:check": "prettier --check src tests/database next.config.ts prisma.config.ts vitest.config.ts pnpm-workspace.yaml eslint.config.mjs package.json tsconfig.web.json .prettierrc.json"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -25,11 +28,14 @@
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.3",
     "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "10.17.0",
     "prettier": "3.10.3",
+    "prisma": "7.10.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0"
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
   }
 }
