@@ -7,4 +7,5 @@ build/
 next-env.d.ts
 src/generated/prisma/
 src/components/ui/3d-card.tsx
+src/components/arc/
 pnpm-lock.yaml

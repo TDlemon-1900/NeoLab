@@ -7,10 +7,10 @@ import {
   ClipboardCheck,
   ShieldCheck,
 } from 'lucide-react'
-import Artwork from './landing/artwork'
-import LandingLayout from './landing/header'
-import './landing/landing.css'
-import styles from './landing/landing.module.css'
+import Artwork from '../landing/artwork'
+import LandingLayout from '../landing/header'
+import '../landing/landing.css'
+import styles from '../landing/landing.module.css'
 
 const heading = '管理团队的 Agent 与知识'
 const description = '从选择可用版本，到复核运行结果，再把验证过的经验分享给团队。'

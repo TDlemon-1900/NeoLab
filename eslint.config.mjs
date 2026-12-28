@@ -12,6 +12,7 @@ export default defineConfig(
     'build/**',
     'next-env.d.ts',
     'src/generated/prisma/**',
+    'src/components/arc/**',
   ]),
   js.configs.recommended,
   {
