@@ -1,8 +1,8 @@
 # 017 · 本地 Docker 操作约定
 
-以下为待实施的操作接口。工作目录为仓库根目录。保持本机 Docker 上下文，使用 Compose 插件。开发项目名固定为 `neolab`，服务名为 `postgres`。隔离验收在每条命令中使用本轮专用项目名替代 `neolab`，不能混用。
+以下为本机操作接口。工作目录为仓库根目录。保持本机 Docker 上下文，使用 Compose 插件。开发项目名固定为 `neolab`，服务名为 `postgres`。隔离验收在每条命令中使用本轮专用项目名替代 `neolab`，不能混用。
 
-| 操作 | 拟用命令 | 预期结果 |
+| 操作 | 命令 | 预期结果 |
 | --- | --- | --- |
 | 校验配置 | `docker compose -p neolab --env-file .env.local config -q` | 有效时退出 0。缺失或空密码时指明变量，非零退出，不输出展开后的配置 |
 | 启动或恢复 | `docker compose -p neolab --env-file .env.local up -d --wait --wait-timeout 60` | 仅启动一个服务。等待健康超时或端口冲突时非零退出。首次镜像获取先单独完成 |
