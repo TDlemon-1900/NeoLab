@@ -4,7 +4,7 @@ NeoLab 是面向企业的 Agent 管理与知识平台。
 
 ## 本地 Web 开发
 
-使用 `.node-version` 指定的 Node.js 26.15.1 和 `package.json` 指定的 pnpm 11.29.1。在仓库根目录执行以下命令。
+使用 `.node-version` 指定的 Node.js 26.15.1 和 `package.json` 指定的 pnpm 11.29.1。新检出先按下节恢复官网组件，然后在仓库根目录执行以下命令。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -13,11 +13,40 @@ cp -n .env.example .env.local
 pnpm dev
 ```
 
-访问 [本地 Web](http://127.0.0.1:3000/)。016 仅提供用于验证服务端输出和热更新的 NeoLab 标题页，无需启动其他服务。
+访问 [NeoLab 官网](http://127.0.0.1:3000/)。首页、工作台示例和产品能力可独立访问，无需启动数据库或品牌预览。
 
 `.env.local` 仅保存在本机。必填的 `APP_ORIGIN` 为页面元数据提供公共源地址，示例值为 `http://127.0.0.1:3000`。监听端口由启动命令指定，被占用时退出。修改本地配置后重启，生产验证前重新构建。
 
 根目录管理单个 Next.js 应用。`src/app/` 放路由和布局，`src/server/` 放服务端专用配置。后续业务按功能组织，跨模块只调用公开接口。正式应用不直接导入 `brand/` 中的预览实现。Next.js 和类型检查共用 `tsconfig.web.json`，避免品牌打包器继承 Web 编译选项。
+
+### 恢复官网组件
+
+公开仓库不分发 Aceternity UI 原件。使用有权访问的 [3D Card 注册表回执](https://registry.collectui.pro/api/r/aceternity/3d-card.json)，将其保存在仓库外。已有本机设计稿时可直接用 `brand/design/registry/3d-card.json`。将下方路径替换为实际回执路径，在根目录执行一次。命令校验[来源清单](brand/design/component-sources.json)中的 SHA-256 并原样写入，已有文件不会被覆盖。
+
+```sh
+git check-ignore -q src/components/ui/3d-card.tsx && node --input-type=module - /path/to/3d-card.json <<'NODE'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+const target = 'src/components/ui/3d-card.tsx'
+const { registry } = JSON.parse(readFileSync('brand/design/component-sources.json'))
+const source = JSON.parse(readFileSync(process.argv[2])).files[0].content
+if (createHash('sha256').update(source).digest('hex') !== registry['3d-card'].files[target]) {
+  throw Error('原件摘要与登记值不同')
+}
+mkdirSync('src/components/ui', { recursive: true })
+writeFileSync(target, source, { flag: 'wx' })
+NODE
+```
+
+运行时无需注册表或授权密钥。生产构建在受控环境执行相同的恢复步骤。验证浏览器使用本机 Chrome，在 Web 启动后运行 `pnpm exec playwright test tests/landing`。详见 [023 验收说明](specs/023-landing-page/quickstart.md)。
+
+### 官网静态资源
+
+`src/app/landing/assets/` 内的资源随构建生成带摘要的地址。原图 `brand/logo/NeoLab-Group-Hug-Logo.png` 按原比例导出 480 × 320 和 960 × 640 的透明 WebP，使用 Sharp 0.35.6 的 `quality: 93`、`alphaQuality: 100`、`effort: 6`。原始合照和字标保留在品牌工程。
+
+字体使用 FontTools 4.69.1 的 `pyftsubset --flavor=woff2 --name-IDs='*'`，保留可变轴。`brand/reference/AlloVariable.woff2` 按 `--text=NeoLab` 提取。中文取自 `@fontsource-variable/noto-sans-sc@6.0.0` 的 `chinese-simplified-wght-normal`，按官网可见文案中的中文与全角标点提取，文案改动时同步更新。Geist、Inter 使用同版 Fontsource 的 Latin 可变字重文件。四份许可随 `public/landing/fonts/` 发布。
+
+工作台示例取自本机设计稿 v1.12.1 的「NeoLab 定制 → 运行记录 → 只看待复核」。三档视口宽度为 1440、768、390 px，按两倍像素密度截取浅色与深色的记录区域，省去筛选操作和汇总数字。官网只加载当前主题和宽度对应的静态图，正文提供相同信息。直接分享时使用 `public/landing/neolab.png`，尺寸为 1200 × 630 px。
 
 ## 本地 PostgreSQL
 
