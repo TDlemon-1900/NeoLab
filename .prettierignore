@@ -5,4 +5,5 @@ out/
 dist/
 build/
 next-env.d.ts
+src/generated/prisma/
 pnpm-lock.yaml
