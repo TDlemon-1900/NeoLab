@@ -11,6 +11,9 @@ if (!origin.success) {
 }
 
 export const appOrigin = new URL(origin.data)
+export const dashboardPreview =
+  process.env.NEOLAB_DASHBOARD_PREVIEW === '1' &&
+  ['127.0.0.1', 'localhost', '[::1]'].includes(appOrigin.hostname)
 
 const database = z
   .url()

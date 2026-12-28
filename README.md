@@ -19,6 +19,15 @@ pnpm dev
 
 根目录管理单个 Next.js 应用。`src/app/` 放路由和布局，`src/server/` 放服务端专用配置。后续业务按功能组织，跨模块只调用公开接口。正式应用不直接导入 `brand/` 中的预览实现。Next.js 和类型检查共用 `tsconfig.web.json`，避免品牌打包器继承 Web 编译选项。
 
+### 本机工作台与表单预览
+
+默认关闭。将 `APP_ORIGIN` 保持为 `http://127.0.0.1:3000`，用 `NEOLAB_DASHBOARD_PREVIEW=1 pnpm dev` 启动，或在构建后用 `NEOLAB_DASHBOARD_PREVIEW=1 pnpm start` 验证生产模式。启动命令只监听本机。去掉这个开关并重启即可关闭。
+
+- [工作台](http://127.0.0.1:3000/dashboard) 提供三栏只读示例，官网仍保留静态预览。
+- [登录](http://127.0.0.1:3000/login)和[注册](http://127.0.0.1:3000/signup)使用 Arc 原版示例。仅输入虚构信息，页面中的登录、注册和发信结果均为演示。
+- Arc 原件随应用保留，构建无需 Arc 密钥。在仓库根目录运行 `sha256sum -c src/components/arc/SHA256SUMS` 核对。详见[来源与许可](src/components/arc/NOTICE.md)。
+- 关闭预览时运行 `NEOLAB_DASHBOARD_PREVIEW=0 pnpm exec playwright test`，开启后在另一个终端运行 `pnpm exec playwright test` 做官网与工作台回归。验收方法见 [024 验收单](specs/024-dashboard/quickstart.md)。
+
 ### 恢复官网组件
 
 公开仓库不分发 Aceternity UI 原件。使用有权访问的 [3D Card 注册表回执](https://registry.collectui.pro/api/r/aceternity/3d-card.json)，将其保存在仓库外。已有本机设计稿时可直接用 `brand/design/registry/3d-card.json`。将下方路径替换为实际回执路径，在根目录执行一次。命令校验[来源清单](brand/design/component-sources.json)中的 SHA-256 并原样写入，已有文件不会被覆盖。

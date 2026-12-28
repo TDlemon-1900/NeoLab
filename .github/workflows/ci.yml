@@ -41,6 +41,8 @@ jobs:
           curl -fsSL --retry 3 --max-time 30 https://ui.aceternity.com/registry/3d-card.json |
             jq -ej '.files[0].content' > "$file"
           echo "$digest  $file" | sha256sum -c -
+      - name: 核对 Arc 原件与素材
+        run: sha256sum -c src/components/arc/SHA256SUMS
       - name: 按锁文件安装依赖并生成数据库客户端
         run: |
           npm install --global --ignore-scripts "$(node -p 'require("./package.json").packageManager')"
@@ -55,9 +57,16 @@ jobs:
         run: pnpm typecheck
       - name: 生产构建
         run: pnpm build
-      - name: 启动官网和品牌预览
+      - name: 检查默认关闭的本机预览
         run: |
-          pnpm start > "$RUNNER_TEMP/3000.log" 2>&1 &
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000 &
+          server=$!
+          trap 'kill "$server" && wait "$server" || true' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ -o /dev/null
+          NEOLAB_DASHBOARD_PREVIEW=0 pnpm exec playwright test tests/dashboard/preview.closed.ts
+      - name: 启动官网、工作台与品牌预览
+        run: |
+          NEOLAB_DASHBOARD_PREVIEW=1 pnpm start > "$RUNNER_TEMP/3000.log" 2>&1 &
           npm --prefix brand run dev > "$RUNNER_TEMP/24173.log" 2>&1 &
           for port in 3000 24173; do
             curl -fsS --retry 20 --retry-connrefused --retry-delay 1 --max-time 15 "http://127.0.0.1:$port/" -o /dev/null ||
