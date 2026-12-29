@@ -1,0 +1,16 @@
+.git
+.env*
+.next
+node_modules
+.pnpm-store
+*.tsbuildinfo
+*.log
+coverage
+playwright-report
+test-results
+.DS_Store
+docs
+specs
+.specify
+.agents
+.codex

@@ -1,0 +1,56 @@
+const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
+const { existsSync, readFileSync } = require('node:fs')
+const { basename } = require('node:path')
+const { test } = require('node:test')
+const ts = require('typescript')
+
+const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
+  .split('\0').filter(Boolean)
+
+function containsComment(file, code) {
+  if (basename(file) === 'Dockerfile') return /^\s*#/m.test(code)
+  if (file.endsWith('.css')) {
+    const outsideStrings = code.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g, '')
+    return outsideStrings.includes('/*')
+  }
+
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest)
+  function visit(node) {
+    if (!ts.isToken(node)) return node.getChildren(source).some(visit)
+    const trivia = code.slice(node.pos, node.getStart(source))
+    return /\/\/|\/\*/.test(trivia)
+  }
+  return visit(source)
+}
+
+test('识别行尾、文档、JSX、样式和构建文件中的注释，保留字符串和正则', () => {
+  assert.equal(containsComment('a.ts', 'const n = 1 // note'), true)
+  assert.equal(containsComment('a.ts', '/** note */ export type A = number'), true)
+  assert.equal(containsComment('a.tsx', 'const view = <b>{/* note */}</b>'), true)
+  assert.equal(containsComment('a.js', 'const url = "https://example.org"; const re = /[/*]/'), false)
+  assert.equal(containsComment('a.css', 'a { color: /* note */ red }'), true)
+  assert.equal(containsComment('a.css', 'a::after { content: "/*" }'), false)
+  assert.equal(containsComment('Dockerfile', '# note\nFROM scratch'), true)
+})
+
+test('代码不含注释', () => {
+  const sources = files.filter(file => existsSync(file) && (/\.(?:[cm]?[jt]sx?|css)$/.test(file) || basename(file) === 'Dockerfile'))
+  assert.deepEqual(sources.filter(file => containsComment(file, readFileSync(file, 'utf8'))), [])
+})
+
+test('本地环境文件不得进入版本库或容器构建上下文', () => {
+  const privateFiles = files.filter(file => /^\.env(?:\.|$)/.test(basename(file)) && basename(file) !== '.env.example')
+  assert.deepEqual(privateFiles, [])
+  execFileSync('git', ['check-ignore', '--no-index', '-q', '.env'])
+  assert.match(readFileSync('.dockerignore', 'utf8'), /^\.env\*\s*$/m)
+})
+
+test('容器构建使用项目声明的运行时主版本和包管理器版本', () => {
+  const { engines, packageManager } = require('../package.json')
+  const dockerfile = readFileSync('Dockerfile', 'utf8')
+  const base = dockerfile.match(/^FROM node:(\d+)\.[^\s]+@sha256:[a-f0-9]{64}\b/m)
+  assert.ok(base, '基础镜像需要固定版本和摘要')
+  assert.equal(base[1], engines.node.split('.')[0])
+  assert.ok(dockerfile.split(/\s+/).includes(packageManager))
+})
