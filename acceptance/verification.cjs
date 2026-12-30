@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const { setTimeout: wait } = require('node:timers/promises')
+const { discardFailedDelivery } = require('../lib/verification-store.ts')
 
 async function receive(mailOrigin, email, seen) {
   const deadline = Date.now() + 12000
@@ -93,16 +94,34 @@ module.exports = async function checkVerification({ page, email, origin, mailOri
   }
   await post(resend, () => page.getByRole('button', { name: '发送验证码', exact: true }).click())
   const replaced = await receive(mailOrigin, email, seen)
+  let previous
+  await withAppDatabase(async client => {
+    const result = await client.query('SELECT id, "verificationSentAt"::text AS "sentAt" FROM "user" WHERE email = $1', [email])
+    previous = result.rows[0]
+  })
   await ageDelivery()
   const requests = await Promise.all([call(resend, { email }), call(resend, { email })])
   assert.deepEqual(requests.map(r => r.status()).sort(), [200, 429])
-  const latest = await receive(mailOrigin, email, seen)
-  assert.ok(replaced !== latest, '重发后验证码应轮换')
-  for (const otp of [replaced, latest === '000000' ? '111111' : '000000']) {
+  const limited = await receive(mailOrigin, email, seen)
+  assert.ok(replaced !== limited, '重发后验证码应轮换')
+  await withAppDatabase(async client => {
+    await discardFailedDelivery(client, previous)
+    const result = await client.query('SELECT "verificationSentAt" FROM "user" WHERE email = $1', [email])
+    assert.ok(result.rows[0].verificationSentAt, '早先的发送失败不应清除新一次的重发限制')
+    assert.equal((await client.query('SELECT count(*) FROM verification')).rows[0].count, '1', '旧请求失败不得删除新验证码')
+  })
+  for (let i = 0; i < 5; i++) {
+    const otp = i === 0 ? replaced : limited === '000000' ? '111111' : '000000'
     const invalid = await call(verify, { email, otp })
     assert.equal(invalid.status(), 400)
     assert.equal((await invalid.json()).code, 'INVALID_OTP')
   }
+  const exhausted = await call(verify, { email, otp: limited })
+  assert.equal(exhausted.status(), 403)
+  assert.equal((await exhausted.json()).code, 'TOO_MANY_ATTEMPTS')
+  await ageDelivery()
+  assert.equal((await call(resend, { email })).status(), 200)
+  const latest = await receive(mailOrigin, email, seen)
   await page.setViewportSize({ width: 320, height: 800 })
   await page.emulateMedia({ colorScheme: 'dark' })
   assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true)
