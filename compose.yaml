@@ -4,11 +4,11 @@ services:
   web:
     build: .
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
     environment:
       DATABASE_URL: postgresql://neolab:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/neolab
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:3000}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:${WEB_PORT:-3000}}
     depends_on:
       db:
         condition: service_healthy
@@ -22,7 +22,7 @@ services:
   db:
     image: postgres:17.12-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
     ports:
-      - "127.0.0.1:15433:5432"
+      - "127.0.0.1:${DB_PORT:-15433}:5432"
     environment:
       POSTGRES_DB: neolab
       POSTGRES_USER: neolab

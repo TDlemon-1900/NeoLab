@@ -87,7 +87,7 @@ test('登录页保留 Aceternity 渐变表单的客户端入口和组件导出',
   assert.equal(sourceFile(authBlock).statements[0]?.expression?.text, 'use client')
   assert.equal(exported(authBlock, 'default').valueDeclaration?.name?.text, 'LoginFormWithGradient')
   for (const name of [
-    'LoginFormWithGradient', 'SignupFormWithGradient', 'LogoSVG', 'Logo', 'Container', 'Heading', 'SubHeading', 'Label',
+    'LoginFormWithGradient', 'LogoSVG', 'Logo', 'Container', 'Heading', 'SubHeading', 'Label',
     'Input', 'Button', 'GoogleIcon', 'FacebookIcon', 'AppleIcon', 'AuthIllustration', 'MeshGradient',
   ]) {
     assert.ok(exported(authBlock, name).flags & ts.SymbolFlags.Value, name)

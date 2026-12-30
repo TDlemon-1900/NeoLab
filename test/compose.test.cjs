@@ -2,19 +2,47 @@ const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const { test } = require('node:test')
 
-const config = JSON.parse(execFileSync('docker', [
-  'compose', '-f', 'compose.yaml', 'config', '--no-env-resolution', '--format', 'json',
-], {
-  encoding: 'utf8',
-  env: {
-    PATH: process.env.PATH,
-    HOME: process.env.HOME,
-    COMPOSE_DISABLE_ENV_FILE: '1',
-    POSTGRES_PASSWORD: 'config-check',
-    BETTER_AUTH_SECRET: 'config-check',
-  },
-}))
+function composeConfig(ports = {}) {
+  return JSON.parse(execFileSync('docker', [
+    'compose', '-f', 'compose.yaml', 'config', '--no-env-resolution', '--format', 'json',
+  ], {
+    encoding: 'utf8',
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      COMPOSE_DISABLE_ENV_FILE: '1',
+      POSTGRES_PASSWORD: 'config-check',
+      BETTER_AUTH_SECRET: 'config-check',
+      ...ports,
+    },
+  }))
+}
+
+const config = composeConfig()
 const { web, db } = config.services
+
+function checkPorts({ web, db }, webPort, dbPort) {
+  for (const [service, internal, external] of [[web, 3000, webPort], [db, 5432, dbPort]]) {
+    assert.equal(service.ports.length, 1)
+    const port = service.ports[0]
+    assert.equal(port.host_ip, '127.0.0.1')
+    assert.equal(port.target, internal)
+    assert.equal(port.published, external)
+  }
+  assert.equal(web.environment.BETTER_AUTH_URL, `http://127.0.0.1:${webPort}`)
+  assert.equal(new URL(web.environment.DATABASE_URL).port, '5432')
+}
+
+test('认证地址跟随 Web 发布端口，数据库的回环端口独立可配', () => {
+  checkPorts(config.services, '3000', '15433')
+  checkPorts(composeConfig({ WEB_PORT: '3301' }).services, '3301', '15433')
+  checkPorts(composeConfig({ DB_PORT: '25432' }).services, '3000', '25432')
+  const changed = composeConfig({ WEB_PORT: '3301', DB_PORT: '25432' }).services
+  checkPorts(changed, '3301', '25432')
+  changed.web.environment.BETTER_AUTH_URL = web.environment.BETTER_AUTH_URL
+  assert.throws(() => checkPorts(changed, '3301', '25432'), assert.AssertionError)
+  assert.throws(() => checkPorts(config.services, '3000', '25432'), assert.AssertionError)
+})
 
 test('本地服务只向回环地址发布端口', () => {
   for (const [name, service] of Object.entries(config.services)) {

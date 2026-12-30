@@ -3,6 +3,7 @@
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/components/ai-visibility-landing-page/faux";
 import { AccountButton, EASE_OUT, FOCUS, Wordmark } from "@/components/ai-visibility-landing-page/ui";
@@ -35,11 +36,28 @@ const PILL_SURFACE =
 
 export function Navbar() {
   const reduce = useSafeReducedMotion();
+  const { data: session } = authClient.useSession();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 4));
+
+  async function signOut() {
+    setMenuOpen(false);
+    setSigningOut(true);
+    setSignOutFailed(false);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) setSignOutFailed(true);
+    } catch {
+      setSignOutFailed(true);
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-[100] px-3">
@@ -73,8 +91,32 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 min-[380px]:gap-2">
-          <AccountButton action="登录" size="sm" onClick={() => setMenuOpen(false)} />
-          <AccountButton action="注册" size="sm" onClick={() => setMenuOpen(false)} />
+          {session ? (
+            <>
+              <span className="max-w-7 truncate text-sm font-medium text-(--ink) min-[350px]:max-w-12 min-[380px]:max-w-20 md:max-w-40" title={session.user.name}>
+                {session.user.name}
+              </span>
+              <button
+                lang="zh-CN"
+                type="button"
+                className={cn("h-8 cursor-pointer rounded-full px-2.5 text-sm font-medium text-(--ink) ring-1 ring-inset ring-(--line) hover:bg-(--panel) disabled:opacity-60 sm:px-4", FOCUS)}
+                onClick={signOut}
+                disabled={signingOut}
+              >
+                {signingOut ? "退出中…" : "退出登录"}
+              </button>
+              {signOutFailed && (
+                <p role="alert" className="absolute top-full right-3 rounded-lg bg-(--card) p-3 text-sm text-(--ink) shadow-md">
+                  退出失败，请稍后重试
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <AccountButton action="登录" size="sm" onClick={() => setMenuOpen(false)} />
+              <AccountButton action="注册" size="sm" onClick={() => setMenuOpen(false)} />
+            </>
+          )}
 
           <button
             type="button"

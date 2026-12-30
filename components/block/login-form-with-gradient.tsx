@@ -1,25 +1,17 @@
 "use client";
+import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import * as LabelPrimitive from "@radix-ui/react-label";
 import React, { useEffect, useRef, useState } from "react";
 
 export default function LoginFormWithGradient() {
-  return <AccountForm mode="login" />;
-}
-
-export function SignupFormWithGradient() {
-  return <AccountForm mode="signup" />;
-}
-
-function AccountForm({ mode }: { mode: "login" | "signup" }) {
-  const login = mode === "login";
-  const action = login ? "登录" : "注册";
-  const passwordPrompt = login ? "请输入密码" : "请设置密码";
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
 
   const showNotice = (message: string) => {
@@ -27,24 +19,38 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
     statusRef.current?.showPopover();
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (pending) return;
+    setAuthError("");
+    statusRef.current?.hidePopover();
     const email = emailRef.current;
     const password = passwordRef.current;
     if (!email || !password) return;
     const emailMessage = email.validity.valueMissing
       ? "请输入邮箱地址"
       : email.validity.typeMismatch ? "请输入有效的邮箱地址" : "";
-    const passwordMessage = password.validity.valueMissing ? passwordPrompt : "";
+    const passwordMessage = password.validity.valueMissing ? "请输入密码" : "";
     setEmailError(emailMessage);
     setPasswordError(passwordMessage);
     if (emailMessage || passwordMessage) {
-      statusRef.current?.hidePopover();
       (emailMessage ? email : password).focus();
       return;
     }
+    const credentials = { email: email.value.trim(), password: password.value };
     password.value = "";
-    showNotice(login ? "登录服务暂未开放。" : "注册服务暂未开放，未创建账号。");
+    setPending(true);
+    try {
+      const { error } = await authClient.signIn.email(credentials);
+      if (!error) {
+        window.location.replace("/");
+        return;
+      }
+      setAuthError(authErrorMessage(error));
+    } catch {
+      setAuthError("网络连接异常，请稍后重试");
+    }
+    setPending(false);
   };
 
   return (
@@ -55,19 +61,30 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
             <LogoSVG aria-hidden />
           </a>
           <Heading className="mt-4 text-left lg:text-4xl">
-            {login ? "登录 Neohub" : "创建 Neohub 账号"}
+            登录 Neohub
           </Heading>
           <SubHeading className="mt-4 max-w-xl text-left">
-            {login ? "欢迎回来，请使用邮箱和密码登录。" : "了解 ChatGPT 和 Claude 如何介绍你的品牌。"}
+            欢迎回来，请使用邮箱和密码登录。
           </SubHeading>
-          <form className="mt-6 flex flex-col gap-8" noValidate onSubmit={handleSubmit} onInput={() => statusRef.current?.hidePopover()}>
+          <form
+            method="post"
+            className="mt-6 flex flex-col gap-8"
+            noValidate
+            aria-busy={pending}
+            onSubmit={handleSubmit}
+            onInput={() => {
+              setAuthError("");
+              statusRef.current?.hidePopover();
+            }}
+          >
             <div className="h-full w-full rounded-2xl">
-              <Label htmlFor={`${mode}-email`}>邮箱地址</Label>
+              <Label htmlFor="login-email">邮箱地址</Label>
               <Input
                 ref={emailRef}
-                id={`${mode}-email`}
+                id="login-email"
                 type="email"
-                autoComplete={login ? "username" : "email"}
+                autoComplete="username"
+                disabled={pending}
                 required
                 aria-invalid={!!emailError}
                 aria-describedby={emailError ? "email-error" : undefined}
@@ -78,22 +95,26 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
               {emailError && <p id="email-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{emailError}</p>}
             </div>
             <div className="h-full w-full rounded-2xl">
-              <Label htmlFor={`${mode}-password`}>密码</Label>
+              <Label htmlFor="login-password">密码</Label>
               <Input
                 ref={passwordRef}
-                id={`${mode}-password`}
+                id="login-password"
                 type="password"
-                autoComplete={login ? "current-password" : "new-password"}
+                autoComplete="current-password"
+                disabled={pending}
                 required
                 aria-invalid={!!passwordError}
                 aria-describedby={passwordError ? "password-error" : undefined}
                 onChange={() => setPasswordError("")}
                 className="mt-4 border-none focus:ring-gray-300"
-                placeholder={passwordPrompt}
+                placeholder="请输入密码"
               />
               {passwordError && <p id="password-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{passwordError}</p>}
+              {authError && <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{authError}</p>}
             </div>
-            <Button type="submit" variant="secondary">{action}</Button>
+            <Button type="submit" variant="secondary" disabled={pending}>
+              {pending ? "正在登录…" : "登录"}
+            </Button>
             <div className="mt-2 flex items-center">
               <div className="h-px flex-1 bg-gray-200 dark:bg-neutral-700"></div>
               <span className="px-4 text-sm text-gray-500 dark:text-neutral-400">
@@ -111,8 +132,9 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
                 <Button
                   key={name}
                   type="button"
-                  aria-label={`使用 ${name} ${action}`}
-                  onClick={() => showNotice(`${name} ${action}暂未开放`)}
+                  disabled={pending}
+                  aria-label={`使用 ${name} 登录`}
+                  onClick={() => showNotice(`${name} 登录暂未开放`)}
                   variant="secondary"
                   className="flex w-full justify-center py-4"
                 >
@@ -123,13 +145,13 @@ function AccountForm({ mode }: { mode: "login" | "signup" }) {
           </form>
           <div className="mt-6 text-center">
             <span className="text-sm text-gray-600 dark:text-gray-300">
-              {login ? "还没有账号？" : "已有账号？"}{" "}
+              还没有账号？{" "}
             </span>
             <a
-              href={login ? "/signup" : "/login"}
+              href="/signup"
               className="text-sm font-medium text-orange-500 hover:underline"
             >
-              {login ? "立即注册" : "立即登录"}
+              立即注册
             </a>
           </div>
           <p

@@ -17,7 +17,6 @@ const flows = [
     label: '登录', url: login, title: '登录 Neohub',
     providers: ['Google', 'Facebook', 'Apple'],
     autocomplete: 'current-password', passwordPrompt: '请输入密码',
-    notice: '登录服务暂未开放。',
     next: '立即注册', destination: signup, nextHeading: '创建 Neohub 账号',
   },
 ]
@@ -138,22 +137,27 @@ async function checkFlow(t, browser, flow) {
       assert.equal(await password.evaluate(el => el === document.activeElement), true)
       const status = page.getByRole('status')
       if (registering) {
-        await checkVerification(page, password, submit)
-        await title.waitFor()
-      } else {
-        await password.fill('example-only')
-        await password.press('Enter')
-        await status.filter({ hasText: flow.notice }).waitFor()
-        await page.keyboard.press('Escape')
-        await status.waitFor({ state: 'hidden' })
+        await password.fill('1234567')
+        await submit.click()
+        await page.getByText('密码至少需要 8 个字符', { exact: true }).waitFor()
+        assert.ok(await password.evaluate(input => input === document.activeElement))
       }
-      assert.equal(await password.inputValue(), '')
+      await email.clear()
+      await password.fill('example-only')
+      if (registering) {
+        await form.getByRole('button', { name: '显示密码' }).click()
+        assert.equal(await password.getAttribute('type'), 'text')
+        await form.getByRole('button', { name: '隐藏密码' }).click()
+        assert.equal(await password.getAttribute('type'), 'password')
+      }
       assert.equal(await form.getByRole('alert').count(), 0)
       const providerArea = registering ? page : form
       assert.equal(await providerArea.getByRole('button', { name: /^使用 / }).count(), flow.providers.length)
       for (const provider of flow.providers) {
         await providerArea.getByRole('button', { name: `使用 ${provider} ${flow.label}` }).click()
         await status.filter({ hasText: `${provider} ${flow.label}暂未开放` }).waitFor()
+        await page.keyboard.press('Escape')
+        await status.waitFor({ state: 'hidden' })
         assert.equal(await form.getByRole('alert').count(), 0)
       }
       if (registering) {
@@ -225,31 +229,4 @@ async function checkRegistrationLayout(page, form, width, colorScheme) {
   const backdrop = page.locator('main .bg-neutral-50').filter({ has: form })
   assert.deepEqual(await backgroundColor(backdrop), light ? [250, 250, 250, 255] : [10, 10, 10, 255])
   assert.deepEqual(await backgroundColor(card), light ? [255, 255, 255, 255] : [23, 23, 23, 255])
-}
-
-async function checkVerification(page, password, submit) {
-  const button = name => page.getByRole('button', { name, exact: true })
-  await password.fill('1234567')
-  await submit.click()
-  await page.getByText('密码至少需要 8 个字符', { exact: true }).waitFor()
-  assert.ok(await password.evaluate(input => input === document.activeElement))
-  await password.fill('12345678')
-  await button('显示密码').click()
-  assert.equal(await password.getAttribute('type'), 'text')
-  await button('隐藏密码').click()
-  assert.equal(await password.getAttribute('type'), 'password')
-  await button('显示密码').click()
-  await password.press('Enter')
-  assert.ok(await password.isDisabled(), '处理提交期间应锁定输入')
-  const step = page.getByRole('heading', { level: 1, name: '验证邮箱', exact: true })
-  await step.waitFor()
-  await page.getByText('signup@example.test', { exact: true }).waitFor()
-  await page.getByText(/未发送邮件/).waitFor()
-  assert.equal(await page.locator('form').count(), 0)
-  await button('重新发送').click()
-  await page.getByRole('status').filter({ hasText: '未发送邮件' }).waitFor()
-  await button('更换邮箱').click()
-  await step.waitFor({ state: 'hidden' })
-  await password.waitFor()
-  assert.equal(await password.getAttribute('type'), 'password')
 }

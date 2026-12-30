@@ -2,6 +2,7 @@
 
 import { IconArrowRight, IconBrandGithub, IconBrandLinkedin, IconBrandX, IconBrandYoutube } from "@tabler/icons-react";
 import { motion } from "motion/react";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/components/ai-visibility-landing-page/faux";
 import { AccountButton, CitedMark, EASE_OUT, FOCUS, Wordmark } from "@/components/ai-visibility-landing-page/ui";
@@ -47,6 +48,7 @@ function AppIcon() {
 
 export function Cta() {
   const reduce = useSafeReducedMotion();
+  const { data: session } = authClient.useSession();
   const rise = (i: number) => ({
     initial: { opacity: 0, y: 14 },
     whileInView: { opacity: 1, y: 0 },
@@ -74,7 +76,7 @@ export function Cta() {
           what to fix where they do not.
         </motion.p>
         <motion.div {...rise(3)} className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          <AccountButton action="注册" />
+          {!session && <AccountButton action="注册" />}
           <motion.a
             href="#demo"
             whileHover="hover"

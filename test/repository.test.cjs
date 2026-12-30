@@ -10,6 +10,10 @@ const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--
 
 function containsComment(file, code) {
   if (basename(file) === 'Dockerfile') return /^\s*#/m.test(code)
+  if (file.endsWith('.sql')) {
+    const outsideQuotes = code.replace(/'(?:''|[^'])*'|"(?:""|[^"])*"/g, ' ')
+    return outsideQuotes.includes('--') || outsideQuotes.includes('/*')
+  }
   if (file.endsWith('.css')) {
     const outsideStrings = code.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g, '')
     return outsideStrings.includes('/*')
@@ -34,8 +38,14 @@ test('识别行尾、文档、JSX、样式和构建文件中的注释，保留�
   assert.equal(containsComment('Dockerfile', '# note\nFROM scratch'), true)
 })
 
+test('SQL 识别行注释和块注释，保留字符串与带引号的标识符', () => {
+  assert.equal(containsComment('a.sql', `SELECT 'it''s -- text', "a""/*b";`), false)
+  assert.equal(containsComment('a.sql', "SELECT '--'; -- note"), true)
+  assert.equal(containsComment('a.sql', 'SELECT "/*" /* note\n */;'), true)
+})
+
 test('代码不含注释', () => {
-  const sources = files.filter(file => existsSync(file) && (/\.(?:[cm]?[jt]sx?|css)$/.test(file) || basename(file) === 'Dockerfile'))
+  const sources = files.filter(file => existsSync(file) && (/\.(?:[cm]?[jt]sx?|css|sql)$/.test(file) || basename(file) === 'Dockerfile'))
   assert.deepEqual(sources.filter(file => containsComment(file, readFileSync(file, 'utf8'))), [])
 })
 

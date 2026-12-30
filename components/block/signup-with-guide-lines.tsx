@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { IconArrowLeft, IconEye, IconEyeOff, IconLock, IconMail, IconUser } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { LogoSVG } from "./login-form-with-gradient";
@@ -61,9 +61,8 @@ function SignupForm() {
   });
   const [errors, setErrors] = useState<Errors>({});
   const [showPassword, setShowPassword] = useState(false);
-  const [pending, setPending] = useState<"email" | "github" | null>(null);
-  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
-  const reducedMotion = useReducedMotion();
+  const [pending, setPending] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [notice, setNotice] = useState("");
   const statusRef = useRef<HTMLParagraphElement>(null);
 
@@ -74,12 +73,16 @@ function SignupForm() {
 
   function update(field: Field, value: string) {
     statusRef.current?.hidePopover();
+    setAuthError("");
     setValues((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
   async function createAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
+    setAuthError("");
+    statusRef.current?.hidePopover();
     const next = validate(values);
     setErrors(next);
     const firstError = Object.keys(next)[0];
@@ -87,188 +90,146 @@ function SignupForm() {
       event.currentTarget.querySelector<HTMLInputElement>("#signup-" + firstError)?.focus();
       return;
     }
-    setPending("email");
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    setPending(null);
+    setPending(true);
     setValues((prev) => ({ ...prev, password: "" }));
     setShowPassword(false);
-    setVerificationEmail(values.email.trim().toLowerCase());
+    try {
+      const { error } = await authClient.signUp.email({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        password: values.password,
+      });
+      if (!error) {
+        window.location.replace("/");
+        return;
+      }
+      setAuthError(authErrorMessage(error));
+    } catch {
+      setAuthError("网络连接异常，请稍后重试");
+    }
+    setPending(false);
   }
-
-  async function signUpWithGithub() {
-    setPending("github");
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    setPending(null);
-    showNotice("GitHub 注册暂未开放。");
-  }
-
-  const step = {
-    initial: reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
-    exit: reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 },
-    transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const },
-  };
 
   return (
     <>
-      <AnimatePresence mode="wait" initial={false}>
-        {verificationEmail ? (
-          <motion.div key="sent" {...step}>
-            <div className="px-6 text-center">
-              <h1 className="text-2xl font-semibold tracking-tight text-balance text-neutral-900 dark:text-white">
-                验证邮箱
-              </h1>
-              <p className="mt-2 text-sm text-pretty text-neutral-500 dark:text-neutral-400">
-                待验证邮箱为{" "}
-                <span className="font-medium wrap-anywhere text-neutral-900 dark:text-white">
-                  {verificationEmail}
-                </span>
-                。注册服务暂未开放，未发送邮件，也未创建账号。
-              </p>
-            </div>
-            <GuideBand className="mt-8">
-              <div className="flex items-center justify-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
+      <form method="post" onSubmit={createAccount} noValidate aria-busy={pending}>
+        <h1 className="px-6 text-center text-2xl font-semibold tracking-tight text-balance text-neutral-900 dark:text-white">
+          创建 Neohub 账号
+        </h1>
+        <p className="mx-auto mt-3 max-w-sm px-4 text-center text-sm text-pretty text-neutral-500 dark:text-neutral-400">
+          了解 ChatGPT 和 Claude 如何介绍你的品牌。
+        </p>
+
+        <GuideBand className="mt-8">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => showNotice("GitHub 注册暂未开放。")}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 text-sm font-medium text-white shadow-sm transition-[background-color,scale] duration-150 hover:bg-neutral-800 active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+          >
+            <GithubIcon className="size-4" />
+            使用 GitHub 注册
+          </button>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-neutral-400">
+            <span className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+            或使用邮箱注册
+            <span className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <TextField
+              id="signup-name"
+              label="姓名"
+              type="text"
+              icon={IconUser}
+              autoComplete="name"
+              placeholder="姓名"
+              value={values.name}
+              error={errors.name}
+              disabled={pending}
+              onChange={(value) => update("name", value)}
+            />
+            <TextField
+              id="signup-email"
+              label="邮箱地址"
+              type="email"
+              icon={IconMail}
+              autoComplete="email"
+              placeholder="邮箱地址"
+              value={values.email}
+              error={errors.email}
+              disabled={pending}
+              onChange={(value) => update("email", value)}
+            />
+            <TextField
+              id="signup-password"
+              label="密码"
+              type={showPassword ? "text" : "password"}
+              icon={IconLock}
+              autoComplete="new-password"
+              placeholder="密码（至少 8 个字符）"
+              value={values.password}
+              error={errors.password}
+              disabled={pending}
+              onChange={(value) => update("password", value)}
+              trailing={
                 <button
                   type="button"
-                  onClick={() => showNotice("注册服务暂未开放，未发送邮件。")}
-                  className="font-medium text-neutral-900 underline-offset-4 hover:underline dark:text-white"
+                  disabled={pending}
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "隐藏密码" : "显示密码"}
+                  className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
                 >
-                  重新发送
+                  {showPassword ? (
+                    <IconEyeOff className="size-4" />
+                  ) : (
+                    <IconEye className="size-4" />
+                  )}
                 </button>
-                <span aria-hidden className="text-neutral-300 dark:text-neutral-700">
-                  ·
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setVerificationEmail(null)}
-                  className="hover:text-neutral-900 dark:hover:text-white"
-                >
-                  更换邮箱
-                </button>
-              </div>
-            </GuideBand>
-          </motion.div>
-        ) : (
-          <motion.form key="form" method="post" onSubmit={createAccount} noValidate {...step}>
-            <h1 className="px-6 text-center text-2xl font-semibold tracking-tight text-balance text-neutral-900 dark:text-white">
-              创建 Neohub 账号
-            </h1>
-            <p className="mx-auto mt-3 max-w-sm px-4 text-center text-sm text-pretty text-neutral-500 dark:text-neutral-400">
-              了解 ChatGPT 和 Claude 如何介绍你的品牌。
-            </p>
+              }
+            />
+          </div>
 
-            <GuideBand className="mt-8">
-              <button
-                type="button"
-                disabled={pending !== null}
-                onClick={() => void signUpWithGithub()}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 text-sm font-medium text-white shadow-sm transition-[background-color,scale] duration-150 hover:bg-neutral-800 active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-              >
-                <GithubIcon className="size-4" />
-                {pending === "github" ? "请稍候…" : "使用 GitHub 注册"}
-              </button>
+          {authError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{authError}</p>}
+          <button
+            type="submit"
+            disabled={pending}
+            className="mt-4 flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-medium text-neutral-800 shadow-sm ring-1 shadow-black/5 ring-black/10 transition-[background-color,scale] duration-150 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-60 dark:bg-neutral-900 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-neutral-800"
+          >
+            {pending ? "正在创建账号…" : "创建账号"}
+          </button>
 
-              <div className="my-5 flex items-center gap-3 text-xs text-neutral-400">
-                <span className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
-                或使用邮箱注册
-                <span className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
-              </div>
+          <p className="mt-4 text-center text-xs text-pretty text-neutral-400">
+            注册即同意
+            <button
+              type="button"
+              onClick={() => showNotice("服务条款暂未发布。")}
+              className="underline underline-offset-2 hover:text-neutral-700 dark:hover:text-neutral-200"
+            >
+              《服务条款》
+            </button>
+            和
+            <button
+              type="button"
+              onClick={() => showNotice("隐私政策暂未发布。")}
+              className="underline underline-offset-2 hover:text-neutral-700 dark:hover:text-neutral-200"
+            >
+              《隐私政策》
+            </button>
+          </p>
+        </GuideBand>
 
-              <div className="flex flex-col gap-3">
-                <TextField
-                  id="signup-name"
-                  label="姓名"
-                  type="text"
-                  icon={IconUser}
-                  autoComplete="name"
-                  placeholder="姓名"
-                  value={values.name}
-                  error={errors.name}
-                  disabled={pending !== null}
-                  onChange={(value) => update("name", value)}
-                />
-                <TextField
-                  id="signup-email"
-                  label="邮箱地址"
-                  type="email"
-                  icon={IconMail}
-                  autoComplete="email"
-                  placeholder="邮箱地址"
-                  autoFocus={!!values.email}
-                  value={values.email}
-                  error={errors.email}
-                  disabled={pending !== null}
-                  onChange={(value) => update("email", value)}
-                />
-                <TextField
-                  id="signup-password"
-                  label="密码"
-                  type={showPassword ? "text" : "password"}
-                  icon={IconLock}
-                  autoComplete="new-password"
-                  placeholder="密码（至少 8 个字符）"
-                  value={values.password}
-                  error={errors.password}
-                  disabled={pending !== null}
-                  onChange={(value) => update("password", value)}
-                  trailing={
-                    <button
-                      type="button"
-                      disabled={pending !== null}
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? "隐藏密码" : "显示密码"}
-                      className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
-                    >
-                      {showPassword ? (
-                        <IconEyeOff className="size-4" />
-                      ) : (
-                        <IconEye className="size-4" />
-                      )}
-                    </button>
-                  }
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={pending !== null}
-                className="mt-4 flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-medium text-neutral-800 shadow-sm ring-1 shadow-black/5 ring-black/10 transition-[background-color,scale] duration-150 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-60 dark:bg-neutral-900 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-neutral-800"
-              >
-                {pending === "email" ? "请稍候…" : "创建账号"}
-              </button>
-
-              <p className="mt-4 text-center text-xs text-pretty text-neutral-400">
-                注册即同意
-                <button
-                  type="button"
-                  onClick={() => showNotice("服务条款暂未发布。")}
-                  className="underline underline-offset-2 hover:text-neutral-700 dark:hover:text-neutral-200"
-                >
-                  《服务条款》
-                </button>
-                和
-                <button
-                  type="button"
-                  onClick={() => showNotice("隐私政策暂未发布。")}
-                  className="underline underline-offset-2 hover:text-neutral-700 dark:hover:text-neutral-200"
-                >
-                  《隐私政策》
-                </button>
-              </p>
-            </GuideBand>
-
-            <p className="mt-6 text-center text-sm text-neutral-500 dark:text-neutral-400">
-              已有账号？{" "}
-              <a
-                href="/login"
-                className="font-medium text-neutral-900 underline-offset-4 hover:underline dark:text-white"
-              >
-                立即登录
-              </a>
-            </p>
-          </motion.form>
-        )}
-      </AnimatePresence>
+        <p className="mt-6 text-center text-sm text-neutral-500 dark:text-neutral-400">
+          已有账号？{" "}
+          <a
+            href="/login"
+            className="font-medium text-neutral-900 underline-offset-4 hover:underline dark:text-white"
+          >
+            立即登录
+          </a>
+        </p>
+      </form>
       <p
         ref={statusRef}
         role="status"
