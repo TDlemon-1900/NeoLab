@@ -23,6 +23,27 @@ function composeConfig(ports = {}) {
 const config = composeConfig()
 const { web, db, bootstrap, migrate } = config.services
 
+function checkBuilds({ name, services }) {
+  const { bootstrap, migrate, web } = services
+  assert.deepEqual(Object.keys(services).filter(key => services[key].build).sort(), ['bootstrap', 'web'])
+  assert.equal(bootstrap.build.target, 'migration')
+  assert.equal(migrate.image, bootstrap.image ?? name + '-bootstrap')
+  assert.equal(migrate.pull_policy, 'never')
+  assert.notEqual(migrate.image, web.image ?? name + '-web')
+  assert.deepEqual(bootstrap.command, ['node', 'migrations/bootstrap.mjs'])
+}
+
+test('初始化和迁移共用项目内构建的一份镜像，Web 独立构建', () => {
+  checkBuilds(config)
+  checkBuilds(composeConfig({ COMPOSE_PROJECT_NAME: 'neolab-test' }))
+  const duplicate = structuredClone(config)
+  duplicate.services.migrate.build = bootstrap.build
+  assert.throws(() => checkBuilds(duplicate), assert.AssertionError)
+  const external = structuredClone(config)
+  external.services.migrate.image = 'another-project-bootstrap'
+  assert.throws(() => checkBuilds(external), assert.AssertionError)
+})
+
 function checkPorts({ web, db }, webPort, dbPort) {
   for (const [service, internal, external] of [[web, 3000, webPort], [db, 5432, dbPort]]) {
     assert.equal(service.ports.length, 1)

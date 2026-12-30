@@ -64,3 +64,19 @@ test('容器构建使用项目声明的运行时主版本和包管理器版本',
   assert.equal(base[1], engines.node.split('.')[0])
   assert.ok(dockerfile.split(/\s+/).includes(packageManager))
 })
+
+test('应用编译不复制整份工作区，迁移和静态文件在编译后单独打包', () => {
+  function checkInputs(dockerfile) {
+    const [inputs, outputs] = dockerfile.split(/^RUN pnpm build$/m)
+    assert.ok(outputs)
+    assert.doesNotMatch(inputs, /^COPY (?:--\S+ )*\.\/? /m)
+    assert.doesNotMatch(inputs, /^COPY .*\b(migrations|public)\b/m)
+    assert.match(outputs, /^COPY .*migrations\//m)
+    assert.match(outputs, /^COPY .*public\b/m)
+  }
+  const code = readFileSync('Dockerfile', 'utf8')
+  checkInputs(code)
+  for (const copy of ['COPY . .', 'COPY --chmod=644 ./ .', 'COPY migrations ./migrations', 'COPY public ./public']) {
+    assert.throws(() => checkInputs(copy + '\n' + code), assert.AssertionError)
+  }
+})

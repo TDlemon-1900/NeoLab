@@ -39,22 +39,18 @@ jobs:
         with:
           node-version: ${{ steps.runtime.outputs.node }}
           package-manager-cache: false
-      - name: 检查验收环境并安装锁定依赖
+      - &dependencies
+        name: 安装锁定依赖
         run: |
           docker compose version
-          /opt/google/chrome/chrome --version
-          if ! fc-list :lang=zh | grep -q .; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-          fi
           npm install --global --ignore-scripts --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')"
           pnpm install --frozen-lockfile
-      - name: 验证类型、仓库约束、隔离数据库和浏览器用户流程
-        run: pnpm run verify
+      - name: 检查类型、仓库约束和部署配置
+        run: pnpm run check
 
   delivery:
     needs: verify
-    if: github.base_ref == 'main' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -68,18 +64,35 @@ jobs:
         with:
           node-version: ${{ needs.verify.outputs.node }}
           package-manager-cache: false
+      - *dependencies
+      - name: 检查浏览器和中文字体
+        timeout-minutes: 5
+        run: |
+          /opt/google/chrome/chrome --version
+          fonts=$(fc-list :lang=zh)
+          if [[ -z "$fonts" ]]; then
+            sudo apt-get update -qq
+            download=(sudo timeout 90s apt-get install -y --download-only --no-install-recommends fonts-noto-cjk)
+            "${download[@]}" || "${download[@]}"
+            sudo apt-get install -y --no-download --no-install-recommends fonts-noto-cjk
+            [[ -n "$(fc-list :lang=zh)" ]]
+          fi
       - name: 打包并校验构建材料
         run: |
           archive="neolab-$GITHUB_SHA.tar.gz"
-          git archive --format=tar.gz --prefix=neolab/ -o "$archive" "$GITHUB_SHA" -- \
-            app components lib migrations public .dockerignore .env.example compose.yaml \
+          inputs=(
+            app components lib migrations public .dockerignore .env.example compose.yaml
             Dockerfile next.config.ts package.json pnpm-lock.yaml pnpm-workspace.yaml postcss.config.mjs tsconfig.json
+          )
+          git archive --format=tar.gz --prefix=neolab/ -o "$archive" "$GITHUB_SHA" -- "${inputs[@]}"
+          git ls-tree -r -z --name-only "$GITHUB_SHA" -- "${inputs[@]}" | xargs -0 sha256sum > "$RUNNER_TEMP/materials.sha256"
           sha256sum "$archive" > "$archive.sha256"
           sha256sum -c "$archive.sha256"
-      - name: 验证 umask 022 和 077 解压后的 Compose 启动与迁移
-        run: npm run verify:release -- "neolab-$GITHUB_SHA.tar.gz"
+      - name: 验证交付包的两种解压权限、数据库和浏览器全流程
+        run: pnpm run verify:release "neolab-$GITHUB_SHA.tar.gz" "$RUNNER_TEMP/materials.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: &publish github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: upload
         with:
           name: neolab-${{ github.sha }}
           path: |
@@ -87,3 +100,18 @@ jobs:
             neolab-${{ github.sha }}.tar.gz.sha256
           if-no-files-found: error
           compression-level: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: *publish
+        with:
+          artifact-ids: ${{ steps.upload.outputs.artifact-id }}
+          path: ${{ runner.temp }}/published
+          merge-multiple: true
+          digest-mismatch: error
+      - name: 核对已上传的版本包和校验文件
+        if: *publish
+        run: |
+          archive="neolab-$GITHUB_SHA.tar.gz"
+          cd "$RUNNER_TEMP/published"
+          cmp "$archive" "$GITHUB_WORKSPACE/$archive"
+          cmp "$archive.sha256" "$GITHUB_WORKSPACE/$archive.sha256"
+          sha256sum -c "$archive.sha256"

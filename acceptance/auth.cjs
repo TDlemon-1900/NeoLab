@@ -8,9 +8,7 @@ const { chromium } = require('playwright-core')
 const checkLandingPage = require('./landing-page.cjs')
 const checkAccountPages = require('./signup.cjs')
 
-async function isolatedStack(t) {
-  const { origin, compose, appPassword, recreate } = await startStack(t)
-
+function databaseChecks(compose, appPassword) {
   async function withAppDatabase(check) {
     const dbPort = Number(compose('port', 'db', '5432').split(':').pop())
     assert.ok(dbPort > 0)
@@ -37,7 +35,7 @@ async function isolatedStack(t) {
       assert.equal(rows[0].sessions, sessions)
     })
   }
-  return { origin, checkStorage, compose, withAppDatabase, recreate }
+  return { checkStorage, withAppDatabase }
 }
 
 async function waitForHealth(compose, expected) {
@@ -48,8 +46,8 @@ async function waitForHealth(compose, expected) {
   }
 }
 
-test('隔离 Compose 全流程验收', async t => {
-  const { origin, checkStorage, compose, withAppDatabase, recreate } = await isolatedStack(t)
+async function verifyApplication(t, { origin, compose, appPassword, recreate }) {
+  const { checkStorage, withAppDatabase } = databaseChecks(compose, appPassword)
   await t.test('运行角色不可建表、修改表结构或查看迁移历史', async () => {
     const role = compose('exec', '-T', 'web', 'node', '--input-type=module', '-e', `
       import {Client} from 'pg'
@@ -99,7 +97,13 @@ test('隔离 Compose 全流程验收', async t => {
   await t.test('首页导航与会话恢复', t => checkLandingPage(t, new URL(origin)))
   await t.test('登录和注册页面', t => checkAccountPages(t, new URL(origin)))
   await t.test('邮箱注册、会话持久化、退出和再次登录', t => checkAuthentication(t, origin, checkStorage, recreate))
-})
+}
+
+if (require.main === module) {
+  test('隔离 Compose 全流程验收', async t => verifyApplication(t, await startStack(t)))
+}
+
+module.exports = verifyApplication
 
 async function checkAuthentication(t, origin, checkStorage, recreate) {
   const name = '验收用户'
