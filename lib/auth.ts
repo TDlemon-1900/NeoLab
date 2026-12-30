@@ -1,5 +1,9 @@
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
+import { emailOTP } from "better-auth/plugins/email-otp";
+import { POLICY_VERSION } from "./legal";
+import { sendVerificationOTP } from "./mail";
+import { CODE_LENGTH, CODE_MINUTES } from "./verification";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Pool } from "pg";
@@ -18,7 +22,26 @@ function createAuth() {
     baseURL: BETTER_AUTH_URL,
     secret: BETTER_AUTH_SECRET,
     database,
-    emailAndPassword: { enabled: true, autoSignIn: true, minPasswordLength: 8 },
+    emailAndPassword: { enabled: true, autoSignIn: false, requireEmailVerification: true, minPasswordLength: 8 },
+    emailVerification: { sendOnSignUp: false, sendOnSignIn: false, autoSignInAfterVerification: true },
+    plugins: [
+      emailOTP({
+        otpLength: CODE_LENGTH,
+        expiresIn: CODE_MINUTES * 60,
+        allowedAttempts: 5,
+        storeOTP: "hashed",
+        resendStrategy: "rotate",
+        disableSignUp: true,
+        sendVerificationOTP,
+        rateLimit: { window: 60, max: 10 },
+      }),
+    ],
+    user: {
+      additionalFields: {
+        policyVersion: { type: "string", required: false, input: false, returned: false },
+        policyAcceptedAt: { type: "date", required: false, input: false, returned: false },
+      },
+    },
     logger: { level: "error" },
     databaseHooks: {
       user: {
@@ -26,7 +49,7 @@ function createAuth() {
           before: async (user) => {
             const name = user.name.trim();
             if (!name) throw new APIError("BAD_REQUEST", { code: "INVALID_NAME", message: "请输入姓名" });
-            return { data: { ...user, name } };
+            return { data: { ...user, name, policyVersion: POLICY_VERSION, policyAcceptedAt: new Date() } };
           },
         },
       },
@@ -46,5 +69,5 @@ export async function redirectIfSignedIn() {
     headers: requestHeaders,
     query: { disableRefresh: true },
   });
-  if (session) redirect("/");
+  if (session?.user.emailVerified) redirect("/");
 }

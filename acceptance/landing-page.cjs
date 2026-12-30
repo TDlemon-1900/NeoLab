@@ -64,6 +64,11 @@ async function checkLandingPage(t, origin) {
         assert.ok(edge <= (mobile ? (await menu.boundingBox()).x : width))
       }
       await checkAccountButtons()
+      for (const [name, href] of [['服务条款', '/terms'], ['隐私政策', '/privacy']]) {
+        const policy = page.locator('footer').getByRole('link', { name, exact: true })
+        assert.equal(await policy.getAttribute('href'), href)
+        assert.ok(await policy.isVisible())
+      }
       const brokenLinks = await page.evaluate(() => {
         const ids = Array.from(document.querySelectorAll('[id]'), el => el.id)
         return Array.from(document.querySelectorAll('a'), el => el.getAttribute('href')?.trim())

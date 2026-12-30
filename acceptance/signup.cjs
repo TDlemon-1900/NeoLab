@@ -148,6 +148,14 @@ async function checkFlow(t, browser, home, flow) {
         await submit.click()
         await page.getByText('密码至少需要 8 个字符', { exact: true }).waitFor()
         assert.ok(await password.evaluate(input => input === document.activeElement))
+        const policy = form.getByRole('checkbox', { name: '我已阅读并同意服务条款和隐私政策' })
+        assert.equal(await policy.isChecked(), false)
+        await password.fill('example-only')
+        await submit.click()
+        await form.getByRole('alert').filter({ hasText: '请先阅读并同意服务条款和隐私政策' }).waitFor()
+        assert.ok(await policy.evaluate(input => input === document.activeElement))
+        await policy.check()
+        assert.equal(await form.getByRole('alert').count(), 0)
       }
       await email.clear()
       await password.fill('example-only')
@@ -167,15 +175,33 @@ async function checkFlow(t, browser, home, flow) {
         await status.waitFor({ state: 'hidden' })
         assert.equal(await form.getByRole('alert').count(), 0)
       }
-      if (registering) {
-        for (const policy of ['服务条款', '隐私政策']) {
-          await page.getByRole('button', { name: `《${policy}》` }).click()
-          await status.filter({ hasText: `${policy}暂未发布` }).waitFor()
-        }
-      }
       assert.equal(page.url(), flow.url.href)
       assert.deepEqual(requests, [])
       page.off('request', trackSubmission)
+      if (registering) {
+        for (const [policy, path] of [['服务条款', '/terms'], ['隐私政策', '/privacy']]) {
+          const link = form.getByRole('link', { name: `《${policy}》` })
+          assert.equal(await link.getAttribute('href'), path)
+          assert.equal(await link.getAttribute('target'), '_blank')
+          assert.match(await link.getAttribute('rel'), /\bnoopener\b/)
+          if (width !== 320 && width !== 1366) continue
+          const [documentPage] = await Promise.all([page.context().waitForEvent('page'), link.click()])
+          try {
+            await documentPage.waitForURL(new URL(path, home).href)
+            await documentPage.getByRole('heading', { name: policy, exact: true, level: 1 }).waitFor()
+            assert.equal(await documentPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+            assert.equal(await documentPage.getByRole('link', { name: '返回注册' }).getAttribute('href'), '/signup')
+            assert.equal(await documentPage.getByRole('link', { name: '返回首页', exact: true }).getAttribute('href'), '/')
+            assert.ok(await documentPage.getByText('榆林赛易智能科技有限公司', { exact: true }).isVisible())
+            assert.equal(await documentPage.getByRole('link', { name: '2323023764@qq.com' }).getAttribute('href'), 'mailto:2323023764@qq.com')
+          } finally {
+            await documentPage.close()
+          }
+          assert.equal(page.url(), flow.url.href)
+          assert.equal(await password.inputValue(), 'example-only')
+          assert.ok(await form.getByRole('checkbox').isChecked())
+        }
+      }
       const switchPage = page.getByRole('link', { name: flow.next, exact: true })
       assert.equal(await switchPage.count(), 1, `应能点击「${flow.next}」切换页面`)
       assert.equal(await switchPage.getAttribute('href'), flow.destination.pathname)
@@ -229,8 +255,8 @@ async function checkRegistrationLayout(page, form, width, colorScheme) {
     assert.equal(guide.width, width)
   }
   assert.equal(await guides.locator('svg:visible').count(), width >= 640 ? 4 : 0)
-  const terms = await page.getByRole('button', { name: '《服务条款》' }).boundingBox()
-  const privacy = await page.getByRole('button', { name: '《隐私政策》' }).boundingBox()
+  const terms = await page.getByRole('link', { name: '《服务条款》' }).boundingBox()
+  const privacy = await page.getByRole('link', { name: '《隐私政策》' }).boundingBox()
   assert.equal(terms.y, privacy.y, '标准字号下两份协议入口应在同一行')
   const light = colorScheme === 'light'
   const backdrop = page.locator('main .bg-neutral-50').filter({ has: form })

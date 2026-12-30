@@ -130,8 +130,12 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-(--line) py-4 text-xs text-(--muted)">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-(--line) py-4 text-xs text-(--muted)">
           <p>© 2026 Neohub</p>
+          <nav lang="zh-CN" aria-label="条款与隐私" className="order-last flex w-full gap-6 sm:order-none sm:w-auto">
+            <a href="/terms" className={cn(LINK, "inline-flex min-h-11 items-center")}>服务条款</a>
+            <a href="/privacy" className={cn(LINK, "inline-flex min-h-11 items-center")}>隐私政策</a>
+          </nav>
           <a href="#top" className={cn(LINK, "inline-flex h-10 items-center gap-1.5 text-xs")}>
             Back to top
             <IconArrowUp className="size-4" stroke={1.75} aria-hidden />

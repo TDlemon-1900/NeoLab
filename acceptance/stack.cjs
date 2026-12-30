@@ -3,8 +3,11 @@ const { execFileSync } = require('node:child_process')
 const { randomBytes, randomUUID } = require('node:crypto')
 const { createServer } = require('node:net')
 const { once } = require('node:events')
+const { join } = require('node:path')
 
-async function startStack(t, cwd) {
+const inboxConfig = join(__dirname, '..', 'compose.override.yaml')
+
+async function startStack(t, cwd, { inbox = true } = {}) {
   const listener = createServer().listen(0, '127.0.0.1')
   await once(listener, 'listening')
   const { port } = listener.address()
@@ -14,23 +17,39 @@ async function startStack(t, cwd) {
   const env = {
     ...process.env,
     COMPOSE_DISABLE_ENV_FILE: '1',
+    SMTP_HOST: '',
+    SMTP_USER: '',
+    SMTP_PASSWORD: '',
+    SMTP_FROM: '',
     WEB_PORT: String(port),
     DB_PORT: '0',
+    MAILPIT_PORT: '0',
     BETTER_AUTH_URL: origin,
     BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
     POSTGRES_PASSWORD: randomBytes(32).toString('hex'),
     DB_APP_PASSWORD: randomBytes(32).toString('hex'),
     DB_MIGRATOR_PASSWORD: randomBytes(32).toString('hex'),
   }
+  const files = inbox ? ['-f', 'compose.yaml', '-f', inboxConfig] : ['-f', 'compose.yaml']
   function compose(...args) {
-    return execFileSync('docker', ['compose', '-p', project, '-f', 'compose.yaml', ...args],
+    return execFileSync('docker', ['compose', '-p', project, ...files, ...args],
       { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim()
   }
   t.after(() => compose('down', '--volumes', '--rmi', 'local'))
   const start = (...flags) => compose('up', '-d', ...flags, '--wait', '--wait-timeout', '90')
   start('--build')
+  if (!inbox) return { origin, compose }
+  const inboxAddress = compose('port', 'mailpit', '8025')
+  assert.match(inboxAddress, /^127\.0\.0\.1:[1-9]\d{0,4}$/)
+  env.MAILPIT_PORT = inboxAddress.split(':')[1]
+  const mailOrigin = 'http://' + inboxAddress
 
-  return { origin, compose, appPassword: env.DB_APP_PASSWORD, recreate: () => start('--no-build', '--force-recreate') }
+  function recreate() {
+    start('--no-build', '--force-recreate')
+    assert.equal(compose('port', 'mailpit', '8025'), inboxAddress)
+  }
+
+  return { origin, mailOrigin, compose, appPassword: env.DB_APP_PASSWORD, recreate }
 }
 
 async function checkHealth(origin, ready) {
