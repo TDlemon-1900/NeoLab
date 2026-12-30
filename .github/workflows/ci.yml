@@ -1,0 +1,85 @@
+name: NeoLab CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neolab-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: 从构建镜像确定 Node 版本
+        id: runtime
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)-.* AS base$/\1/p' Dockerfile)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "node=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ steps.runtime.outputs.node }}
+          package-manager-cache: false
+      - name: 检查验收环境并安装锁定依赖
+        run: |
+          docker compose version
+          /opt/google/chrome/chrome --version
+          if ! fc-list :lang=zh | grep -q .; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
+          npm install --global --ignore-scripts --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')"
+          pnpm install --frozen-lockfile
+      - name: 验证类型、仓库约束、隔离数据库和浏览器用户流程
+        run: pnpm run verify
+
+  delivery:
+    needs: verify
+    if: github.base_ref == 'main' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: 打包已验收的构建材料并验证可构建性
+        run: |
+          archive="neolab-$GITHUB_SHA.tar.gz"
+          git archive --format=tar.gz --prefix=neolab/ -o "$archive" "$GITHUB_SHA" -- \
+            app components lib migrations public .dockerignore .env.example compose.yaml \
+            Dockerfile next.config.ts package.json pnpm-lock.yaml pnpm-workspace.yaml postcss.config.mjs tsconfig.json
+          sha256sum "$archive" > "$archive.sha256"
+          sha256sum -c "$archive.sha256"
+          staging=$(mktemp -d)
+          tar -xzf "$archive" -C "$staging"
+          docker build --target migration "$staging/neolab"
+          docker build --target runtime "$staging/neolab"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: neolab-${{ github.sha }}
+          path: |
+            neolab-${{ github.sha }}.tar.gz
+            neolab-${{ github.sha }}.tar.gz.sha256
+          if-no-files-found: error
+          compression-level: 0
