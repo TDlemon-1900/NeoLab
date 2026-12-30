@@ -1,5 +1,5 @@
 "use client";
-import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { authClient, authErrorMessage, clearVerification, openVerification } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import * as LabelPrimitive from "@radix-ui/react-label";
 import React, { useEffect, useRef, useState } from "react";
@@ -43,10 +43,16 @@ export default function LoginFormWithGradient() {
     try {
       const { error } = await authClient.signIn.email(credentials);
       if (!error) {
+        clearVerification();
         window.location.replace("/");
         return;
       }
-      setAuthError(authErrorMessage(error));
+      if (error.code === "EMAIL_NOT_VERIFIED") {
+        if (openVerification(credentials.email, "pending")) return;
+        setAuthError("请允许浏览器存储本站数据，再登录以验证邮箱");
+      } else {
+        setAuthError(authErrorMessage(error));
+      }
     } catch {
       setAuthError("网络连接异常，请稍后重试");
     }

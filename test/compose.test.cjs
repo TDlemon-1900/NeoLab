@@ -2,9 +2,10 @@ const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const { test } = require('node:test')
 
-function composeConfig(ports = {}) {
+function composeConfig(ports = {}, overrides = []) {
   return JSON.parse(execFileSync('docker', [
-    'compose', '-f', 'compose.yaml', 'config', '--no-env-resolution', '--format', 'json',
+    'compose', '-f', 'compose.yaml', ...overrides.flatMap(file => ['-f', file]),
+    'config', '--no-env-resolution', '--format', 'json',
   ], {
     encoding: 'utf8',
     env: {
@@ -144,4 +145,53 @@ test('数据库数据目录挂载已声明的持久卷', () => {
   const directory = db.environment.PGDATA ?? '/var/lib/postgresql/data'
   assert.ok(db.volumes.some(mount => mount.type === 'volume' &&
     mount.source in config.volumes && mount.target === directory && !mount.read_only))
+})
+
+function checkInbox({ web, mailpit, db, bootstrap, migrate }, port) {
+  assert.match(mailpit.image, /^axllent\/mailpit:v\d+\.\d+\.\d+@sha256:[a-f0-9]{64}$/)
+  assert.equal(mailpit.ports.length, 1)
+  assert.equal(mailpit.ports[0].host_ip, '127.0.0.1')
+  assert.equal(mailpit.ports[0].published, port)
+  assert.equal(mailpit.ports[0].target, 8025)
+  assert.equal(mailpit.volumes?.length ?? 0, 0)
+  assert.equal(mailpit.read_only, true)
+  assert.ok(mailpit.tmpfs.includes('/tmp'))
+  assert.equal(mailpit.environment.MP_SMTP_RELAY_ALL, 'false')
+  assert.deepEqual(Object.keys(mailpit.environment).filter(key =>
+    /^MP_SMTP_(RELAY|FORWARD)_/.test(key) && key !== 'MP_SMTP_RELAY_ALL'), [])
+  assert.equal(web.depends_on.mailpit.condition, 'service_healthy')
+  assert.equal(web.environment.NEOHUB_MAIL_PREVIEW, '1')
+  assert.equal(web.environment.SMTP_HOST, 'mailpit')
+  assert.equal(web.environment.SMTP_PORT, '1025')
+  assert.equal(web.environment.SMTP_FROM, 'no-reply@neohub.test')
+  assert.equal(web.environment.SMTP_USER, '')
+  assert.equal(web.environment.SMTP_PASSWORD, '')
+  assert.equal(Object.keys(mailpit.networks).length, 1)
+  for (const network of Object.keys(mailpit.networks)) {
+    assert.ok(network in web.networks)
+    for (const service of [db, bootstrap, migrate]) assert.ok(!(network in service.networks))
+  }
+}
+
+test('收件箱只在开发和隔离验收中启用，不外发邮件或向宿主机发布 SMTP', () => {
+  assert.equal(config.services.mailpit, undefined)
+  assert.equal(web.environment.NEOHUB_MAIL_PREVIEW, undefined)
+  const files = ['compose.override.yaml']
+  const local = composeConfig({}, files).services
+  checkInbox(local, '8025')
+  const isolated = composeConfig({
+    MAILPIT_PORT: '0',
+    SMTP_HOST: 'relay.example.test',
+    SMTP_PORT: '465',
+    SMTP_FROM: 'external@example.test',
+    SMTP_USER: 'external',
+    SMTP_PASSWORD: 'external',
+  }, files).services
+  checkInbox(isolated, '0')
+  const exposed = structuredClone(local)
+  exposed.mailpit.ports[0].host_ip = '0.0.0.0'
+  assert.throws(() => checkInbox(exposed, '8025'), assert.AssertionError)
+  const forwarding = structuredClone(local)
+  forwarding.mailpit.environment.MP_SMTP_FORWARD_CONFIG = '/tmp/forward.yaml'
+  assert.throws(() => checkInbox(forwarding, '8025'), assert.AssertionError)
 })

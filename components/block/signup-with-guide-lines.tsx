@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { authClient, authErrorMessage, openVerification } from "@/lib/auth-client";
+import { POLICY_VERSION } from "@/lib/legal";
 import { IconArrowLeft, IconEye, IconEyeOff, IconLock, IconMail, IconUser } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { LogoSVG } from "./login-form-with-gradient";
@@ -9,7 +10,7 @@ import { LogoSVG } from "./login-form-with-gradient";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Field = "name" | "email" | "password";
-type Errors = Partial<Record<Field, string>>;
+type Errors = Partial<Record<Field | "policy", string>>;
 
 function validate(values: Record<Field, string>): Errors {
   const errors: Errors = {};
@@ -24,6 +25,10 @@ function validate(values: Record<Field, string>): Errors {
 }
 
 export default function SignupWithGuideLines() {
+  return <SignupFrame><SignupForm /></SignupFrame>;
+}
+
+export function SignupFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative isolate flex min-h-screen w-full flex-col overflow-x-clip bg-neutral-50 dark:bg-neutral-950">
       <div
@@ -46,7 +51,7 @@ export default function SignupWithGuideLines() {
           >
             <LogoSVG aria-hidden width={26} height={30} />
           </a>
-          <SignupForm />
+          {children}
         </div>
       </div>
     </div>
@@ -84,6 +89,9 @@ function SignupForm() {
     setAuthError("");
     statusRef.current?.hidePopover();
     const next = validate(values);
+    if (!Object.keys(next).length && !new FormData(event.currentTarget).has("policy")) {
+      next.policy = "请先阅读并同意服务条款和隐私政策";
+    }
     setErrors(next);
     const firstError = Object.keys(next)[0];
     if (firstError) {
@@ -94,16 +102,18 @@ function SignupForm() {
     setValues((prev) => ({ ...prev, password: "" }));
     setShowPassword(false);
     try {
+      const email = values.email.trim();
       const { error } = await authClient.signUp.email({
         name: values.name.trim(),
-        email: values.email.trim(),
+        email,
         password: values.password,
-      });
-      if (!error) {
-        window.location.replace("/");
-        return;
+      }, { headers: { "x-neohub-policy": POLICY_VERSION } });
+      if (!error || error.code === "VERIFICATION_SEND_FAILED") {
+        if (openVerification(email, error ? "failed" : "sent")) return;
+        setAuthError("账号已创建，请允许浏览器存储本站数据，再登录以验证邮箱");
+      } else {
+        setAuthError(authErrorMessage(error));
       }
-      setAuthError(authErrorMessage(error));
     } catch {
       setAuthError("网络连接异常，请稍后重试");
     }
@@ -191,33 +201,37 @@ function SignupForm() {
             />
           </div>
 
+          <div className="mt-3 flex flex-wrap items-center justify-center text-xs leading-6 text-neutral-600 dark:text-neutral-300">
+            <label className="inline-flex min-h-8 items-center gap-2">
+              <input
+                id="signup-policy"
+                name="policy"
+                type="checkbox"
+                required
+                disabled={pending}
+                aria-label="我已阅读并同意服务条款和隐私政策"
+                aria-invalid={errors.policy ? true : undefined}
+                aria-describedby={errors.policy ? "signup-policy-error" : undefined}
+                onChange={() => setErrors((prev) => ({ ...prev, policy: undefined }))}
+                className="size-4 accent-neutral-900 dark:accent-neutral-50"
+              />
+              我已阅读并同意
+            </label>
+            <span>
+              <a href="/terms" target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-2 hover:text-black dark:hover:text-white">《服务条款》</a>
+              和
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-2 hover:text-black dark:hover:text-white">《隐私政策》</a>
+            </span>
+          </div>
+          {errors.policy && <p role="alert" id="signup-policy-error" className="mt-1 text-center text-xs text-red-600 dark:text-red-400">{errors.policy}</p>}
           {authError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{authError}</p>}
           <button
             type="submit"
             disabled={pending}
-            className="mt-4 flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-medium text-neutral-800 shadow-sm ring-1 shadow-black/5 ring-black/10 transition-[background-color,scale] duration-150 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-60 dark:bg-neutral-900 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-neutral-800"
+            className="mt-3 flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-medium text-neutral-800 shadow-sm ring-1 shadow-black/5 ring-black/10 transition-[background-color,scale] duration-150 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-60 dark:bg-neutral-900 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-neutral-800"
           >
             {pending ? "正在创建账号…" : "创建账号"}
           </button>
-
-          <p className="mt-4 text-center text-xs text-pretty text-neutral-400">
-            注册即同意
-            <button
-              type="button"
-              onClick={() => showNotice("服务条款暂未发布。")}
-              className="underline underline-offset-2 hover:text-neutral-700 dark:hover:text-neutral-200"
-            >
-              《服务条款》
-            </button>
-            和
-            <button
-              type="button"
-              onClick={() => showNotice("隐私政策暂未发布。")}
-              className="underline underline-offset-2 hover:text-neutral-700 dark:hover:text-neutral-200"
-            >
-              《隐私政策》
-            </button>
-          </p>
         </GuideBand>
 
         <p className="mt-6 text-center text-sm text-neutral-500 dark:text-neutral-400">
@@ -292,7 +306,7 @@ function TextField({
   );
 }
 
-function GuideBand({
+export function GuideBand({
   className,
   children,
 }: {

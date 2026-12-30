@@ -1,0 +1,31 @@
+services:
+  web:
+    environment:
+      MAILPIT_PORT: ${MAILPIT_PORT:-8025}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_FROM: no-reply@neohub.test
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      NEOHUB_MAIL_PREVIEW: "1"
+    networks: [default, inbox]
+    depends_on:
+      mailpit:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    networks: [inbox]
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    environment:
+      MP_SMTP_RELAY_ALL: "false"
+      MP_SMTP_DISABLE_RDNS: "true"
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_ALLOWED_HOSTS: "127.0.0.1,localhost"
+    read_only: true
+    tmpfs:
+      - /tmp
+
+networks:
+  inbox:

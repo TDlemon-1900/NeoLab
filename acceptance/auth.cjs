@@ -5,6 +5,8 @@ const { test } = require('node:test')
 const { setTimeout: wait } = require('node:timers/promises')
 const { Client } = require('pg')
 const { chromium } = require('playwright-core')
+const checkLegacyEmail = require('./legacy-email.cjs')
+const checkVerification = require('./verification.cjs')
 const checkLandingPage = require('./landing-page.cjs')
 const checkAccountPages = require('./signup.cjs')
 
@@ -46,8 +48,9 @@ async function waitForHealth(compose, expected) {
   }
 }
 
-async function verifyApplication(t, { origin, compose, appPassword, recreate }) {
+async function verifyApplication(t, { origin, mailOrigin, compose, appPassword, recreate }) {
   const { checkStorage, withAppDatabase } = databaseChecks(compose, appPassword)
+  await t.test('旧账号迁移仅过期未验证邮箱的有效会话', () => checkLegacyEmail(compose))
   await t.test('运行角色不可建表、修改表结构或查看迁移历史', async () => {
     const role = compose('exec', '-T', 'web', 'node', '--input-type=module', '-e', `
       import {Client} from 'pg'
@@ -96,7 +99,7 @@ async function verifyApplication(t, { origin, compose, appPassword, recreate }) 
   })
   await t.test('首页导航与会话恢复', t => checkLandingPage(t, new URL(origin)))
   await t.test('登录和注册页面', t => checkAccountPages(t, new URL(origin)))
-  await t.test('邮箱注册、会话持久化、退出和再次登录', t => checkAuthentication(t, origin, checkStorage, recreate))
+  await t.test('邮箱验证、会话持久化、退出和再次登录', t => checkAuthentication(t, { origin, mailOrigin, compose, checkStorage, withAppDatabase, recreate }))
 }
 
 if (require.main === module) {
@@ -105,7 +108,7 @@ if (require.main === module) {
 
 module.exports = verifyApplication
 
-async function checkAuthentication(t, origin, checkStorage, recreate) {
+async function checkAuthentication(t, { origin, mailOrigin, compose, checkStorage, withAppDatabase, recreate }) {
   const name = '验收用户'
   const email = `${randomUUID()}@example.test`
   const password = randomBytes(6).toString('base64url')
@@ -124,6 +127,7 @@ async function checkAuthentication(t, origin, checkStorage, recreate) {
     const url = message.location().url
     if (url === origin + '/api/auth/sign-up/email' && message.text().includes('422')) return
     if (url === origin + '/api/auth/sign-in/email' && message.text().includes('401')) return
+    if (url === origin + '/api/auth/sign-in/email' && message.text().includes('403')) return
     errors++
   })
 
@@ -144,6 +148,7 @@ async function checkAuthentication(t, origin, checkStorage, recreate) {
     await entry('注册').click()
     await page.getByLabel('姓名', { exact: true }).fill(name)
     await credentials(password)
+    await page.getByRole('checkbox').check()
     await post('sign-up/email', () => page.getByRole('button', { name: '创建账号', exact: true }).click(), expected)
   }
 
@@ -177,9 +182,17 @@ async function checkAuthentication(t, origin, checkStorage, recreate) {
     assert.ok(await session.json() === null, '应保持未登录状态')
   }
 
+  for (const version of ['', 'old']) {
+    const response = await page.request.post(origin + '/api/auth/sign-up/email', {
+      headers: { Origin: origin, ...(version && { 'x-neohub-policy': version }) },
+      data: { name, email, password, policyVersion: '2026-12-30', emailVerified: true },
+    })
+    assert.equal(response.status(), 400)
+    assert.equal((await response.json()).code, 'POLICY_REQUIRED')
+  }
   for (const [input, code] of [[{ name: '   ' }, 'INVALID_NAME'], [{ password: '1234567' }, 'PASSWORD_TOO_SHORT']]) {
     const response = await page.request.post(origin + '/api/auth/sign-up/email', {
-      headers: { Origin: origin },
+      headers: { Origin: origin, 'x-neohub-policy': '2026-12-30' },
       data: { name, email, password, ...input },
     })
     assert.equal(response.status(), 400)
@@ -187,6 +200,10 @@ async function checkAuthentication(t, origin, checkStorage, recreate) {
   }
   await page.goto(origin)
   await register(200)
+  await checkStorage(email, password, 0)
+  await t.test('隔离收信、未验证登录、重发限流、失效、错误和重复使用', async () => {
+    await checkVerification({ page, email, origin, mailOrigin, compose, withAppDatabase, post, credentials, password })
+  })
   await signedIn()
   const foreign = await page.request.post(origin + '/api/auth/sign-out', {
     headers: { Origin: 'https://example.invalid' },
@@ -194,6 +211,7 @@ async function checkAuthentication(t, origin, checkStorage, recreate) {
   })
   assert.equal(foreign.status(), 403)
   await checkStorage(email, password, 1)
+  await page.waitForLoadState('load')
   recreate()
   await page.reload()
   await signedIn()
@@ -203,7 +221,7 @@ async function checkAuthentication(t, origin, checkStorage, recreate) {
   const username = await header.getByText(name).boundingBox()
   assert.ok(username.x >= logo.x + logo.width + 6, '窄屏下姓名应与标志留出间距')
   await page.setViewportSize({ width: 1280, height: 800 })
-  for (const path of ['/login', '/signup']) {
+  for (const path of ['/login', '/signup', '/verify-email']) {
     await page.goto(origin + path)
     await signedIn()
   }
