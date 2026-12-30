@@ -66,11 +66,16 @@ jobs:
           package-manager-cache: false
       - *dependencies
       - name: 检查浏览器和中文字体
+        timeout-minutes: 5
         run: |
           /opt/google/chrome/chrome --version
-          if ! fc-list :lang=zh | grep -q .; then
+          fonts=$(fc-list :lang=zh)
+          if [[ -z "$fonts" ]]; then
             sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+            download=(sudo timeout 90s apt-get install -y --download-only --no-install-recommends fonts-noto-cjk)
+            "${download[@]}" || "${download[@]}"
+            sudo apt-get install -y --no-download --no-install-recommends fonts-noto-cjk
+            [[ -n "$(fc-list :lang=zh)" ]]
           fi
       - name: 打包并校验构建材料
         run: |
