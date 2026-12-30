@@ -1,2 +1,0 @@
-REVOKE ALL ON SCHEMA neolab FROM PUBLIC;
-GRANT USAGE ON SCHEMA neolab TO neolab_app;

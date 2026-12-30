@@ -1,19 +1,7 @@
 node_modules/
-.DS_Store
-dist/
-/.next/
-/out/
-/build/
-/next-env.d.ts
-/src/generated/prisma/
-/src/components/ui/3d-card.tsx
-/test-results/
-/playwright-report/
-*.tsbuildinfo
-*.log
+.next/
 .env*
 !.env.example
-# Keep Spec-Kit generated Codex skills versioned while ignoring other agent-local state
-.agents/*
-!.agents/skills/
-!.agents/skills/**
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store

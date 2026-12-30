@@ -1,10 +1,11 @@
-import type { NextConfig } from 'next'
+import type { NextConfig } from "next";
+import { existsSync } from "node:fs";
 
-const nextConfig: NextConfig = {
-  turbopack: { root: process.cwd() },
-  typescript: { tsconfigPath: 'tsconfig.web.json' },
+const config: NextConfig = {
+  output: [".env", ".env.production"].some(existsSync) ? undefined : "standalone",
   agentRules: false,
   experimental: { agentUpgrade: false },
-}
+  devIndicators: false,
+};
 
-export default nextConfig
+export default config;
