@@ -7,7 +7,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "verify": "pnpm typecheck && pnpm test && node --test acceptance/auth.cjs",
+    "check": "pnpm typecheck && pnpm test",
+    "verify": "pnpm run check && node --test acceptance/auth.cjs",
     "verify:release": "node acceptance/release.cjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "typecheck": "next typegen && tsc --noEmit",
