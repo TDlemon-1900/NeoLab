@@ -51,5 +51,5 @@ jobs:
           fi
           gh api --method POST "$repo/pulls" -f base=main -f head=dev \
             -f title="将 dev 的变更合入 main" \
-            -f body="请核对变更并按 GitHub 提示放行工作流。若审核通过，请用 Approve 批准最新提交。自动化会在检查通过且审批有效后合并。" \
+            -f body="自动化负责核验并运行 CI。请审核最新提交，确认通过后选择 Approve。检查通过且审批有效后，自动化会合并并核验交付包。" \
             --jq '.html_url'

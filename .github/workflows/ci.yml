@@ -18,6 +18,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      node: ${{ steps.runtime.outputs.node }}
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     defaults:
@@ -62,7 +64,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: 打包已验收的构建材料并验证可构建性
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ needs.verify.outputs.node }}
+          package-manager-cache: false
+      - name: 打包并校验构建材料
         run: |
           archive="neolab-$GITHUB_SHA.tar.gz"
           git archive --format=tar.gz --prefix=neolab/ -o "$archive" "$GITHUB_SHA" -- \
@@ -70,10 +76,8 @@ jobs:
             Dockerfile next.config.ts package.json pnpm-lock.yaml pnpm-workspace.yaml postcss.config.mjs tsconfig.json
           sha256sum "$archive" > "$archive.sha256"
           sha256sum -c "$archive.sha256"
-          staging=$(mktemp -d)
-          tar -xzf "$archive" -C "$staging"
-          docker build --target migration "$staging/neolab"
-          docker build --target runtime "$staging/neolab"
+      - name: 验证 umask 022 和 077 解压后的 Compose 启动与迁移
+        run: npm run verify:release -- "neolab-$GITHUB_SHA.tar.gz"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:

@@ -18,7 +18,7 @@ USER node
 RUN node -e "require('pg')"
 
 FROM packaged AS migration
-COPY --from=build /app/migrations/bootstrap.mjs /app/migrations/run.mjs /app/migrations/*.sql ./migrations/
+COPY --from=build --chown=root:node --chmod=u=rX,g=rX,o= /app/migrations/bootstrap.mjs /app/migrations/run.mjs /app/migrations/*.sql ./migrations/
 CMD ["node", "migrations/run.mjs"]
 
 FROM packaged AS runtime
