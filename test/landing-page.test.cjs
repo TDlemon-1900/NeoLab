@@ -99,6 +99,17 @@ test('注册页保留 Aceternity 辅助线注册卡片的客户端入口和默�
   assert.equal(exported(registrationBlock, 'default').valueDeclaration?.name?.text, 'SignupWithGuideLines')
 })
 
+test('注册使用辅助线卡片，渐变表单只用于登录，旧注册组件已废弃', () => {
+  const retired = /\bSignupFormWithGradient\b/
+  assert.match('export function SignupFormWithGradient() {}', retired)
+  assert.match(readFileSync('app/signup/page.tsx', 'utf8'), /<SignupWithGuideLines\b/)
+  assert.match(readFileSync('app/(auth)/login/page.tsx', 'utf8'), /<LoginFormWithGradient\b/)
+  const paths = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'app', 'components', 'lib'], { encoding: 'utf8' })
+  for (const file of paths.split('\0').filter(path => /\.[cm]?[jt]sx?$/.test(path))) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), retired, file)
+  }
+})
+
 function checkAnchors(required, navbar, markup) {
   const hrefs = Array.from(navbar.matchAll(/\bhref\s*[:=]\s*['"]#([\w-]+)['"]/g), match => match[1])
   const ids = Array.from(markup.matchAll(/\sid\s*=\s*['"]([\w-]+)['"]/g), match => match[1])

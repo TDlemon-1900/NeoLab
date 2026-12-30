@@ -253,16 +253,12 @@ export function Faq() {
             </p>
             <h2
               id="faq-title"
-              className="mt-5 text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-(--ink)"
+              className="mt-5 scroll-mt-32 text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-(--ink)"
             >
               Questions, answered
             </h2>
             <p className="mt-5 max-w-[44ch] text-base text-pretty text-(--muted) sm:text-[1.0625rem] sm:leading-7">
-              What Neohub checks, how it gets answers, and what happens to your data. Still stuck?{" "}
-              <a href="#contact" className={LINK}>
-                Talk to us
-              </a>
-              .
+              What Neohub checks, how it gets answers, and what happens to your data.
             </p>
           </div>
           <Spot />

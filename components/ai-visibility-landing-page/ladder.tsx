@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { IconCheck, IconSearch } from "@tabler/icons-react";
 import { usePlayOnce } from "@/components/ai-visibility-landing-page/faux";
 import { EngineTile, type Engine } from "@/components/ai-visibility-landing-page/logos";
-import { EASE_OUT, PillButton, SIGNUP_HREF } from "@/components/ai-visibility-landing-page/ui";
+import { EASE_OUT, PillButton, SignupButton } from "@/components/ai-visibility-landing-page/ui";
 
 const COS = Math.cos(Math.PI / 6);
 const SIN = 0.5;
@@ -526,9 +526,9 @@ export function Ladder() {
               step you are on for every prompt, and what moves you up.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-2">
-              <PillButton href={SIGNUP_HREF}>Start for free</PillButton>
-              <PillButton href="#scoring" variant="outline">
-                See how scoring works
+              <SignupButton>Start for free</SignupButton>
+              <PillButton href="#features" variant="outline">
+                Explore features
               </PillButton>
             </div>
           </div>

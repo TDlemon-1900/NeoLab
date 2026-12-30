@@ -4,8 +4,11 @@ const { randomBytes, randomUUID } = require('node:crypto')
 const { createServer } = require('node:net')
 const { once } = require('node:events')
 const { test } = require('node:test')
+const { setTimeout: wait } = require('node:timers/promises')
 const { Client } = require('pg')
 const { chromium } = require('playwright-core')
+const checkLandingPage = require('./landing-page.cjs')
+const checkAccountPages = require('./signup.cjs')
 
 async function isolatedStack(t) {
   const listener = createServer().listen(0, '127.0.0.1')
@@ -22,6 +25,8 @@ async function isolatedStack(t) {
     BETTER_AUTH_URL: origin,
     BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
     POSTGRES_PASSWORD: randomBytes(32).toString('hex'),
+    DB_APP_PASSWORD: randomBytes(32).toString('hex'),
+    DB_MIGRATOR_PASSWORD: randomBytes(32).toString('hex'),
   }
   function compose(...args) {
     return execFileSync('docker', ['compose', '-p', project, '-f', 'compose.yaml', ...args],
@@ -31,14 +36,22 @@ async function isolatedStack(t) {
   const start = flag => compose('up', '-d', flag, '--wait', '--wait-timeout', '90')
   start('--build')
 
-  async function checkStorage(email, password, sessions) {
+  async function withAppDatabase(check) {
     const dbPort = Number(compose('port', 'db', '5432').split(':').pop())
     assert.ok(dbPort > 0)
     const client = new Client({
-      host: '127.0.0.1', port: dbPort, user: 'neolab', database: 'neolab', password: env.POSTGRES_PASSWORD,
+      host: '127.0.0.1', port: dbPort, user: 'neolab_app', database: 'neolab', password: env.DB_APP_PASSWORD,
     })
     await client.connect()
     try {
+      await check(client)
+    } finally {
+      await client.end()
+    }
+  }
+
+  async function checkStorage(email, password, sessions) {
+    await withAppDatabase(async client => {
       const { rows } = await client.query(`
         SELECT a.password, (SELECT count(*)::int FROM session s WHERE s."userId" = u.id) AS sessions
         FROM "user" u JOIN account a ON u.id = a."userId"
@@ -47,15 +60,84 @@ async function isolatedStack(t) {
       assert.equal(rows.length, 1)
       assert.ok(rows[0].password && rows[0].password !== password, '凭据表不得保存明文密码')
       assert.equal(rows[0].sessions, sessions)
-    } finally {
-      await client.end()
-    }
+    })
   }
-  return { origin, checkStorage, recreate: () => start('--force-recreate') }
+  return { origin, checkStorage, compose, withAppDatabase, recreate: () => start('--force-recreate') }
 }
 
-test('隔离 Compose 环境中的邮箱注册、会话持久化、退出和再次登录', async t => {
-  const { origin, checkStorage, recreate } = await isolatedStack(t)
+async function checkHealth(origin, ready) {
+  for (const [kind, ok] of [['live', true], ['ready', ready]]) {
+    const response = await fetch(origin + '/api/health/' + kind, {
+      redirect: 'error', signal: AbortSignal.timeout(4000),
+    })
+    assert.equal(response.status, ok ? 200 : 503, kind)
+    assert.match(response.headers.get('cache-control'), /no-store/)
+    assert.deepEqual(await response.json(), { ok })
+  }
+}
+
+async function waitForHealth(compose, expected) {
+  const deadline = Date.now() + 35000
+  while (compose('ps', '--format', '{{.Health}}', 'web') !== expected) {
+    assert.ok(Date.now() < deadline, 'Web 未切换至 ' + expected)
+    await wait(1000)
+  }
+}
+
+test('隔离 Compose 全流程验收', async t => {
+  const { origin, checkStorage, compose, withAppDatabase, recreate } = await isolatedStack(t)
+  await t.test('运行角色不可建表、修改表结构或查看迁移历史', async () => {
+    const role = compose('exec', '-T', 'web', 'node', '--input-type=module', '-e', `
+      import {Client} from 'pg'
+      const db = new Client({connectionString: process.env.DATABASE_URL})
+      await db.connect()
+      const {rows} = await db.query("SELECT current_user AS role FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls OR rolreplication)")
+      console.log(rows[0]?.role)
+      await db.end()
+    `)
+    assert.equal(role, 'neolab_app')
+    await withAppDatabase(async client => {
+      for (const forbidden of [
+        'CREATE TABLE public.access_check (id integer)',
+        'ALTER TABLE public.account ADD COLUMN access_check integer',
+        'SELECT version FROM public.neolab_migrations',
+      ]) {
+        await client.query('BEGIN')
+        try {
+          await assert.rejects(client.query(forbidden), { code: '42501' })
+        } finally {
+          await client.query('ROLLBACK')
+        }
+      }
+    })
+  })
+  await t.test('数据库中断时 Web 存活但不就绪，数据库恢复后自动就绪', async () => {
+    await checkHealth(origin, true)
+    const web = compose('ps', '-q', 'web')
+    compose('stop', 'db')
+    await checkHealth(origin, false)
+    await waitForHealth(compose, 'unhealthy')
+    compose('up', '-d', '--wait', '--wait-timeout', '60', 'db')
+    await waitForHealth(compose, 'healthy')
+    await checkHealth(origin, true)
+    assert.equal(compose('ps', '-q', 'web'), web)
+  })
+  await t.test('认证表少一项权限时停止接收流量，权限恢复后就绪', async () => {
+    const query = sql => compose('exec', '-T', 'db', 'psql', '-X', '-U', 'neolab', '-d', 'neolab', '-v', 'ON_ERROR_STOP=1', '-c', sql)
+    query('REVOKE INSERT ON public.session FROM neolab_app')
+    try {
+      await checkHealth(origin, false)
+    } finally {
+      query('GRANT INSERT ON public.session TO neolab_app')
+    }
+    await checkHealth(origin, true)
+  })
+  await t.test('首页导航与会话恢复', t => checkLandingPage(t, new URL(origin)))
+  await t.test('登录和注册页面', t => checkAccountPages(t, new URL(origin)))
+  await t.test('邮箱注册、会话持久化、退出和再次登录', t => checkAuthentication(t, origin, checkStorage, recreate))
+})
+
+async function checkAuthentication(t, origin, checkStorage, recreate) {
   const name = '验收用户'
   const email = `${randomUUID()}@example.test`
   const password = randomBytes(6).toString('base64url')
@@ -101,6 +183,7 @@ test('隔离 Compose 环境中的邮箱注册、会话持久化、退出和再�
     await page.waitForURL(origin + '/')
     await logout.waitFor()
     await header.getByText(name).waitFor()
+    assert.equal(await page.locator('a[href="/signup"], a[href="/login"]').count(), 0, '已登录时首页不应保留注册和登录入口')
   }
 
   async function signedOut() {
@@ -111,6 +194,7 @@ test('隔离 Compose 环境中的邮箱注册、会话持久化、退出和再�
     await entry('登录').waitFor()
     await entry('注册').waitFor()
     await logout.waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('main a[href="/signup"]').count(), 7, '退出后应恢复正文和页底的注册入口')
     const response = await fetch(origin + '/api/auth/get-session', { headers: { cookie } })
     assert.equal(response.status, 200)
     assert.ok(await response.json() === null, '退出后原 Cookie 应失效')
@@ -167,4 +251,4 @@ test('隔离 Compose 环境中的邮箱注册、会话持久化、退出和再�
   await signedIn()
   await signedOut()
   assert.equal(errors, 0, '注册和登录过程不应出现非预期浏览器错误')
-})
+}

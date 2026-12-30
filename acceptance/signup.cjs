@@ -2,24 +2,6 @@ const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { chromium } = require('playwright-core')
 
-const home = new URL('http://127.0.0.1')
-home.port = process.env.PORT || '3000'
-const signup = new URL('/signup', home)
-const login = new URL('/login', home)
-const flows = [
-  {
-    label: '注册', url: signup, title: '创建 Neohub 账号',
-    providers: ['GitHub'],
-    autocomplete: 'new-password', passwordPrompt: '请设置密码',
-    next: '立即登录', destination: login, nextHeading: '登录 Neohub',
-  },
-  {
-    label: '登录', url: login, title: '登录 Neohub',
-    providers: ['Google', 'Facebook', 'Apple'],
-    autocomplete: 'current-password', passwordPrompt: '请输入密码',
-    next: '立即注册', destination: signup, nextHeading: '创建 Neohub 账号',
-  },
-]
 const cases = [
   { width: 320, colorScheme: 'dark', reducedMotion: 'reduce' },
   { width: 390, colorScheme: 'light', reducedMotion: 'no-preference' },
@@ -29,16 +11,40 @@ const cases = [
   { width: 1468, height: 1200, colorScheme: 'dark', reducedMotion: 'reduce' },
 ]
 
-test('从首页进入 Neohub 登录和注册页', async t => {
+async function checkAccountPages(t, home) {
+  const signup = new URL('/signup', home)
+  const login = new URL('/login', home)
+  const flows = [
+    {
+      label: '注册', url: signup, title: '创建 Neohub 账号',
+      providers: ['GitHub'],
+      autocomplete: 'new-password', passwordPrompt: '请设置密码',
+      next: '立即登录', destination: login, nextHeading: '登录 Neohub',
+    },
+    {
+      label: '登录', url: login, title: '登录 Neohub',
+      providers: ['Google', 'Facebook', 'Apple'],
+      autocomplete: 'current-password', passwordPrompt: '请输入密码',
+      next: '立即注册', destination: signup, nextHeading: '创建 Neohub 账号',
+    },
+  ]
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
   for (const flow of flows) {
-    await checkFlow(t, browser, flow)
+    await checkFlow(t, browser, home, flow)
   }
-})
+}
 
-async function checkFlow(t, browser, flow) {
-  const registering = flow.url === signup
+if (require.main === module) {
+  const home = new URL('http://127.0.0.1')
+  home.port = process.env.PORT || '3000'
+  test('从首页进入 Neohub 登录和注册页', t => checkAccountPages(t, home))
+}
+
+module.exports = checkAccountPages
+
+async function checkFlow(t, browser, home, flow) {
+  const registering = flow.url.pathname === '/signup'
   for (const { width, height = 800, colorScheme, reducedMotion } of cases) {
     await t.test(`${flow.label} · ${width}×${height} · ${colorScheme} · ${reducedMotion}`, async t => {
       const mobile = width < 640
@@ -58,6 +64,7 @@ async function checkFlow(t, browser, flow) {
       })
       await page.goto(home.href, { waitUntil: 'domcontentloaded' })
       const entry = page.locator('header').getByRole('link', { name: flow.label, exact: true })
+      await entry.waitFor()
       assert.equal(await entry.count(), 1, `首页应有独立的${flow.label}链接`)
       if (mobile) await entry.tap()
       else await entry.click()

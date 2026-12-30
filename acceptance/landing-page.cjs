@@ -2,9 +2,6 @@ const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { chromium } = require('playwright-core')
 
-const origin = new URL('http://127.0.0.1')
-origin.port = process.env.PORT || '3000'
-
 const cases = [
   { width: 320, colorScheme: 'dark', reducedMotion: 'reduce' },
   { width: 390, colorScheme: 'light', reducedMotion: 'no-preference' },
@@ -14,7 +11,7 @@ const cases = [
   { width: 1366, colorScheme: 'light', reducedMotion: 'no-preference' },
 ]
 
-test('Neohub 落地页浏览器验收', async t => {
+async function checkLandingPage(t, origin) {
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
   for (const { width, colorScheme, reducedMotion } of cases) {
@@ -51,6 +48,8 @@ test('Neohub 落地页浏览器验收', async t => {
       const login = header.getByRole('link', { name: '登录', exact: true })
       const signup = header.getByRole('link', { name: '注册', exact: true })
       const checkAccountButtons = async () => {
+        await login.waitFor()
+        await signup.waitFor()
         assert.equal(await login.getAttribute('href'), '/login')
         assert.equal(await signup.getAttribute('href'), '/signup')
         const before = mobile ? header.getByRole('link', { name: 'Neohub home' }) : header.getByRole('link', { name: 'Pricing' })
@@ -65,6 +64,24 @@ test('Neohub 落地页浏览器验收', async t => {
         assert.ok(edge <= (mobile ? (await menu.boundingBox()).x : width))
       }
       await checkAccountButtons()
+      const brokenLinks = await page.evaluate(() => {
+        const ids = Array.from(document.querySelectorAll('[id]'), el => el.id)
+        return Array.from(document.querySelectorAll('a'), el => el.getAttribute('href')?.trim())
+          .filter(href => !href || (href.startsWith('#') &&
+            (href === '#' || ids.filter(id => id === href.slice(1)).length !== 1)))
+      })
+      assert.deepEqual(brokenLinks, [], '首页不得包含占位链接，所有站内锚点应有唯一目标')
+      if (width === 1280) {
+        await page.locator('section[aria-labelledby="hero-title"] a[href="#how-title"]').click()
+        await page.waitForURL(u => u.hash === '#how-title')
+        await page.waitForFunction(() => {
+          const title = document.getElementById('how-title').getBoundingClientRect()
+          return title.top >= document.querySelector('header nav').getBoundingClientRect().bottom && title.bottom <= innerHeight
+        })
+        await page.locator('footer a[href="#top"]').click()
+        await page.waitForURL(u => u.hash === '#top')
+        await page.waitForFunction(() => scrollY === 0)
+      }
       if (mobile) await menu.tap()
       await header.getByRole('link', { name: 'Product', exact: true }).click()
       await page.waitForURL(u => u.hash === '#product')
@@ -138,4 +155,31 @@ test('Neohub 落地页浏览器验收', async t => {
       assert.deepEqual(errors, [])
     })
   }
-})
+
+  await t.test('会话查询失败时隐藏游客入口，连接恢复后允许重试', async t => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
+    t.after(() => page.close())
+    page.setDefaultTimeout(8000)
+    const session = '**/api/auth/get-session*'
+    await page.route(session, route => route.abort('internetdisconnected'))
+    const response = await page.goto(origin.href)
+    assert.doesNotMatch(await response.text(), /<a\b[^>]*\bhref="\/(signup|login)"/, '检查会话前不得预渲染游客入口')
+    const retry = page.getByRole('button', { name: '重试登录状态' })
+    await retry.waitFor()
+    assert.equal(await page.locator('a[href="/signup"], a[href="/login"]').count(), 0)
+    await page.unroute(session)
+    await retry.click()
+    const header = page.locator('header')
+    await header.getByRole('link', { name: '登录', exact: true }).waitFor()
+    await header.getByRole('link', { name: '注册', exact: true }).waitFor()
+    assert.equal(await retry.count(), 0)
+  })
+}
+
+if (require.main === module) {
+  const origin = new URL('http://127.0.0.1')
+  origin.port = process.env.PORT || '3000'
+  test('Neohub 落地页浏览器验收', t => checkLandingPage(t, origin))
+}
+
+module.exports = checkLandingPage

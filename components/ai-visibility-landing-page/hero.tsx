@@ -6,7 +6,7 @@ import { motion, type Transition } from "motion/react";
 import { Fragment } from "react";
 import { EngineTile, type Engine } from "@/components/ai-visibility-landing-page/logos";
 import { ProductPanel } from "@/components/ai-visibility-landing-page/product-panel";
-import { EASE_OUT, PillButton, SIGNUP_HREF } from "@/components/ai-visibility-landing-page/ui";
+import { EASE_OUT, PillButton, SignupButton } from "@/components/ai-visibility-landing-page/ui";
 
 const LINE_STAGGER = 0.09;
 
@@ -98,9 +98,9 @@ export function Hero() {
           transition={reveal(afterLines + 0.15)}
           className="mt-8 flex flex-wrap items-center justify-center gap-2"
         >
-          <PillButton href={SIGNUP_HREF}>Start for free</PillButton>
-          <PillButton href="#demo" variant="secondary" className="group">
-            See it on your site
+          <SignupButton>Start for free</SignupButton>
+          <PillButton href="#how-title" variant="secondary" className="group">
+            See how it works
             <IconArrowRight
               className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
               stroke={2}

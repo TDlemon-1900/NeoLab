@@ -12,14 +12,16 @@ function composeConfig(ports = {}) {
       HOME: process.env.HOME,
       COMPOSE_DISABLE_ENV_FILE: '1',
       POSTGRES_PASSWORD: 'config-check',
-      BETTER_AUTH_SECRET: 'config-check',
+      DB_APP_PASSWORD: 'app'.repeat(12),
+      DB_MIGRATOR_PASSWORD: 'migrator'.repeat(5),
+      BETTER_AUTH_SECRET: 'auth-test-secret'.repeat(3),
       ...ports,
     },
   }))
 }
 
 const config = composeConfig()
-const { web, db } = config.services
+const { web, db, bootstrap, migrate } = config.services
 
 function checkPorts({ web, db }, webPort, dbPort) {
   for (const [service, internal, external] of [[web, 3000, webPort], [db, 5432, dbPort]]) {
@@ -58,8 +60,8 @@ test('应用连接到同一网络上的数据库，等待数据库就绪', () =>
   assert.equal(url.hostname, 'db')
   assert.equal(url.port, db.environment.PGPORT ?? '5432')
   assert.equal(url.pathname, '/' + db.environment.POSTGRES_DB)
-  assert.equal(url.username, db.environment.POSTGRES_USER)
-  assert.equal(url.password, db.environment.POSTGRES_PASSWORD)
+  assert.equal(url.username, 'neolab_app')
+  assert.equal(url.password, '')
   assert.ok(Object.keys(web.networks).some(name => name in db.networks))
   assert.equal(web.depends_on.db.condition, 'service_healthy')
   assert.equal(web.depends_on.db.required, true)
@@ -67,6 +69,54 @@ test('应用连接到同一网络上的数据库，等待数据库就绪', () =>
     assert.ok(service.healthcheck?.test?.length && service.healthcheck.test[0] !== 'NONE')
     assert.notEqual(service.healthcheck.disable, true)
   }
+})
+
+function checkSeparation({ web, db, bootstrap, migrate }) {
+  assert.ok(bootstrap && migrate)
+  const admin = db.environment.POSTGRES_PASSWORD
+  const app = bootstrap.environment.DB_APP_PASSWORD
+  const migration = bootstrap.environment.DB_MIGRATOR_PASSWORD
+  assert.ok([admin, app, migration].every(Boolean))
+  assert.equal(new Set([admin, app, migration]).size, 3)
+  assert.equal(bootstrap.environment.PGPASSWORD, admin)
+  assert.equal(bootstrap.environment.PGUSER, db.environment.POSTGRES_USER)
+  assert.equal(bootstrap.environment.PGDATABASE, db.environment.POSTGRES_DB)
+  assert.equal(bootstrap.environment.PGHOST, 'db')
+  assert.equal(migrate.environment.PGPASSWORD, migration)
+  assert.equal(web.environment.PGPASSWORD, app)
+  const migrationUrl = new URL(migrate.environment.DATABASE_URL)
+  const appUrl = new URL(web.environment.DATABASE_URL)
+  assert.equal(migrationUrl.username, 'neolab_migrator')
+  assert.equal(appUrl.username, 'neolab_app')
+  migrationUrl.username = appUrl.username
+  assert.equal(migrationUrl.href, appUrl.href)
+  for (const [service, forbidden] of [[web, [admin, migration]], [migrate, [admin, app]]]) {
+    for (const secret of forbidden) assert.ok(!JSON.stringify(service.environment).includes(secret))
+  }
+  assert.equal(bootstrap.depends_on.db.condition, 'service_healthy')
+  assert.equal(migrate.depends_on.bootstrap.condition, 'service_completed_successfully')
+  assert.equal(web.depends_on.migrate.condition, 'service_completed_successfully')
+  for (const job of [bootstrap, migrate]) {
+    assert.equal(job.ports?.length ?? 0, 0)
+    assert.equal(job.environment.BETTER_AUTH_SECRET, undefined)
+  }
+}
+
+test('初始化、迁移、运行身份独立，Web 等待迁移成功', () => {
+  checkSeparation(config.services)
+  const shared = structuredClone(config.services)
+  shared.web.environment.PGPASSWORD = db.environment.POSTGRES_PASSWORD
+  assert.throws(() => checkSeparation(shared), assert.AssertionError)
+  const early = structuredClone(config.services)
+  early.web.depends_on.migrate.condition = 'service_started'
+  assert.throws(() => checkSeparation(early), assert.AssertionError)
+})
+
+test('Web 健康检查使用有超时的就绪接口', () => {
+  const check = command => assert.match(command.join(' '), /\/api\/health\/ready\b/)
+  check(web.healthcheck.test)
+  assert.throws(() => check(['CMD', 'curl', 'http://127.0.0.1:3000/']), assert.AssertionError)
+  assert.ok(web.healthcheck.timeout)
 })
 
 test('数据库数据目录挂载已声明的持久卷', () => {

@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Bar, Roll, useSafeReducedMotion } from "@/components/ai-visibility-landing-page/faux";
 import { EngineTile, type Engine } from "@/components/ai-visibility-landing-page/logos";
-import { CitedMark, EASE_OUT, FOCUS, PillButton, SIGNUP_HREF } from "@/components/ai-visibility-landing-page/ui";
+import { CitedMark, EASE_OUT, FOCUS, PillButton, SignupButton } from "@/components/ai-visibility-landing-page/ui";
 
 const STEP_SECONDS = 7;
 const SHADOW = "shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-20px_rgb(0_0_0/0.22)]";
@@ -411,7 +411,7 @@ export function HowItWorks() {
           </p>
           <h2
             id="how-title"
-            className="mt-5 text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-(--ink)"
+            className="mt-5 scroll-mt-32 text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-(--ink)"
           >
             Find the gap, ship the page, get named
           </h2>
@@ -420,9 +420,9 @@ export function HowItWorks() {
             checks again after you publish.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-            <PillButton href={SIGNUP_HREF}>Check your visibility</PillButton>
-            <PillButton href="#demo" variant="secondary">
-              Book a demo
+            <SignupButton>Check your visibility</SignupButton>
+            <PillButton href="#answers-title" variant="secondary">
+              View sample answers
             </PillButton>
           </div>
         </div>

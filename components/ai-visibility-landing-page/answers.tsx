@@ -338,7 +338,7 @@ export function Answers() {
       <div className="mx-auto grid max-w-[1200px] gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:items-end lg:gap-16">
         <h2
           id="answers-title"
-          className="max-w-[16ch] text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-(--ink)"
+          className="max-w-[16ch] scroll-mt-24 text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-(--ink)"
         >
           Your buyers stopped searching. They ask.
         </h2>

@@ -6,10 +6,16 @@ if (!process.env.DATABASE_URL) throw new Error("需要 DATABASE_URL");
 const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 10000 });
 const directory = new URL("./", import.meta.url);
 const files = (await readdir(directory)).filter(name => name.endsWith(".sql")).sort();
+if (!files.length) throw new Error("未找到数据库迁移");
 
 await client.connect();
 try {
   await client.query("BEGIN");
+  const identity = await client.query("SELECT current_user AS role, current_database() AS database");
+  if (identity.rows[0].role !== "neolab_migrator" || identity.rows[0].database !== "neolab") {
+    throw new Error("必须使用专用迁移身份连接项目数据库");
+  }
+  await client.query("SET LOCAL lock_timeout = '10s'");
   await client.query("SELECT pg_advisory_xact_lock(hashtext('neolab_migrations'))");
   await client.query(`CREATE TABLE IF NOT EXISTS neolab_migrations (
     version text PRIMARY KEY,

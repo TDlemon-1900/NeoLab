@@ -36,7 +36,7 @@ const PILL_SURFACE =
 
 export function Navbar() {
   const reduce = useSafeReducedMotion();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending, error, refetch } = authClient.useSession();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const { scrollY } = useScroll();
@@ -91,7 +91,19 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 min-[380px]:gap-2">
-          {session ? (
+          {isPending ? (
+            <span lang="zh-CN" role="status" aria-label="正在检查登录状态" className="h-8 w-24 rounded-full bg-(--panel) motion-safe:animate-pulse" />
+          ) : error ? (
+            <button
+              lang="zh-CN"
+              type="button"
+              onClick={() => refetch()}
+              title="登录状态加载失败"
+              className={cn("h-8 cursor-pointer rounded-full px-2.5 text-sm font-medium text-(--ink) ring-1 ring-inset ring-(--line) hover:bg-(--panel)", FOCUS)}
+            >
+              重试登录状态
+            </button>
+          ) : session ? (
             <>
               <span className="max-w-7 truncate text-sm font-medium text-(--ink) min-[350px]:max-w-12 min-[380px]:max-w-20 md:max-w-40" title={session.user.name}>
                 {session.user.name}

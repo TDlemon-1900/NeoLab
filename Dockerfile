@@ -11,13 +11,18 @@ FROM deps AS build
 COPY . .
 RUN pnpm build
 
-FROM base AS runtime
+FROM base AS packaged
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
-COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/.next/standalone ./
-COPY --from=build --chown=node:node /app/.next/static ./.next/static
-COPY --from=build /app/migrations/run.mjs /app/migrations/*.sql ./migrations/
 USER node
 RUN node -e "require('pg')"
+
+FROM packaged AS migration
+COPY --from=build /app/migrations/bootstrap.mjs /app/migrations/run.mjs /app/migrations/*.sql ./migrations/
+CMD ["node", "migrations/run.mjs"]
+
+FROM packaged AS runtime
+COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
 EXPOSE 3000
-CMD ["sh", "-c", "node migrations/run.mjs && exec node server.js"]
+CMD ["node", "server.js"]

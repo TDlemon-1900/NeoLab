@@ -8,6 +8,7 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { useRef, type ComponentProps, type CSSProperties, type ReactNode, type SVGProps } from "react";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 export const FONT_SANS =
@@ -120,6 +121,12 @@ export function PillButton({ variant = "primary", size = "md", className, childr
     return <motion.a {...shared} {...props}>{content}</motion.a>;
   }
   return <motion.button type="button" {...shared} {...props}>{content}</motion.button>;
+}
+
+export function SignupButton(props: Pick<PillProps, "variant" | "className" | "lang"> & { children: ReactNode }) {
+  const { data, isPending, error } = authClient.useSession();
+  if (isPending || error || data) return null;
+  return <PillButton href={SIGNUP_HREF} {...props} />;
 }
 
 export function AccountButton({

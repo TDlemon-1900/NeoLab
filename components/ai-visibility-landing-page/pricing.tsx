@@ -22,7 +22,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Digits, Roll, useSafeReducedMotion } from "@/components/ai-visibility-landing-page/faux";
 import { EngineTile, type Engine } from "@/components/ai-visibility-landing-page/logos";
-import { FOCUS, PillButton, SIGNUP_HREF } from "@/components/ai-visibility-landing-page/ui";
+import { FOCUS, SignupButton } from "@/components/ai-visibility-landing-page/ui";
 
 type Feature = { Icon: Icon; bold?: string; text: string };
 type Plan = {
@@ -220,9 +220,9 @@ function PlanCard({ plan, yearly }: { plan: Plan; yearly: boolean }) {
           </span>
         </div>
 
-        <PillButton href={SIGNUP_HREF} variant={dark ? "blue" : "white"} className="mt-6 w-full">
+        <SignupButton variant={dark ? "blue" : "white"} className="mt-6 w-full">
           Start 14-day trial
-        </PillButton>
+        </SignupButton>
 
         <div className={cn("mt-7 border-t pt-6", dark ? "border-white/10" : "border-(--line)")}>
           <p

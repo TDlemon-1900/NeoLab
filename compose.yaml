@@ -1,23 +1,54 @@
 name: neolab-web
 
+x-migration-build: &migration-build
+  context: .
+  target: migration
+
 services:
   web:
     build: .
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
     environment:
-      DATABASE_URL: postgresql://neolab:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/neolab
+      DATABASE_URL: postgresql://neolab_app@db:5432/neolab
+      PGPASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:${WEB_PORT:-3000}}
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1))"]
-      interval: 15s
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/ready', {signal: AbortSignal.timeout(3500), redirect: 'error'}).then(async r => process.exit(r.status === 200 && (await r.json()).ok === true ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
       timeout: 5s
       retries: 3
       start_period: 10s
+      start_interval: 1s
+
+  bootstrap:
+    build: *migration-build
+    command: ["node", "migrations/bootstrap.mjs"]
+    environment:
+      PGHOST: db
+      PGDATABASE: neolab
+      PGUSER: neolab
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Set DB_MIGRATOR_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate:
+    build: *migration-build
+    environment:
+      DATABASE_URL: postgresql://neolab_migrator@db:5432/neolab
+      PGPASSWORD: ${DB_MIGRATOR_PASSWORD:?Set DB_MIGRATOR_PASSWORD in .env}
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
 
   db:
     image: postgres:17.12-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
