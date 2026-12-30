@@ -1,0 +1,55 @@
+name: NeoLab Dev PR
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: neolab-dev-to-main
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    if: github.repository_id == '1511299665' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: 创建或复用 dev 到 main 的合并请求
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          head=$(gh api "$repo/git/ref/heads/dev" --jq '.object.sha')
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "dev 已更新，交由最新提交处理。"
+            exit 0
+          fi
+          existing=$(gh api --method GET "$repo/pulls" -f state=open -f base=main \
+            -f head="$GITHUB_REPOSITORY_OWNER:dev" --jq '.[0] // empty')
+          if [[ -n "$existing" ]]; then
+            if ! jq -e --arg sha "$head" --arg id "$GITHUB_REPOSITORY_ID" \
+              '.head.sha == $sha and (.head.repo.id | tostring) == $id and .user.login == "github-actions[bot]"' \
+              <<< "$existing" > /dev/null; then
+              echo "::error::已有 PR 的提交、仓库或作者不符合单人审核流程，请核对。"
+              exit 1
+            fi
+            jq -r '.html_url' <<< "$existing"
+            exit 0
+          fi
+          changes=$(gh api "$repo/compare/main...$head" | jq -er '.files | arrays | length')
+          if [[ "$changes" == 0 ]]; then
+            echo "没有待合并的文件变化。"
+            exit 0
+          fi
+          gh api --method POST "$repo/pulls" -f base=main -f head=dev \
+            -f title="将 dev 的变更合入 main" \
+            -f body="请核对变更并按 GitHub 提示放行工作流。若审核通过，请用 Approve 批准最新提交。自动化会在检查通过且审批有效后合并。" \
+            --jq '.html_url'
