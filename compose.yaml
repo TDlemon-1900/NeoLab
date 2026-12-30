@@ -1,9 +1,5 @@
 name: neolab-web
 
-x-migration-build: &migration-build
-  context: .
-  target: migration
-
 services:
   web:
     build: .
@@ -28,7 +24,9 @@ services:
       start_interval: 1s
 
   bootstrap:
-    build: *migration-build
+    build:
+      context: .
+      target: migration
     command: ["node", "migrations/bootstrap.mjs"]
     environment:
       PGHOST: db
@@ -42,7 +40,8 @@ services:
         condition: service_healthy
 
   migrate:
-    build: *migration-build
+    image: ${COMPOSE_PROJECT_NAME}-bootstrap
+    pull_policy: never
     environment:
       DATABASE_URL: postgresql://neolab_migrator@db:5432/neolab
       PGPASSWORD: ${DB_MIGRATOR_PASSWORD:?Set DB_MIGRATOR_PASSWORD in .env}

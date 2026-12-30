@@ -27,10 +27,10 @@ async function startStack(t, cwd) {
       { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim()
   }
   t.after(() => compose('down', '--volumes', '--rmi', 'local'))
-  const start = flag => compose('up', '-d', flag, '--wait', '--wait-timeout', '90')
+  const start = (...flags) => compose('up', '-d', ...flags, '--wait', '--wait-timeout', '90')
   start('--build')
 
-  return { origin, compose, appPassword: env.DB_APP_PASSWORD, recreate: () => start('--force-recreate') }
+  return { origin, compose, appPassword: env.DB_APP_PASSWORD, recreate: () => start('--no-build', '--force-recreate') }
 }
 
 async function checkHealth(origin, ready) {

@@ -15,6 +15,7 @@ test('交付包在不同解压权限下均可初始化数据库并启动 Web', a
   const staging = mkdtempSync(join(tmpdir(), 'neolab-release-'))
   t.after(() => rmSync(staging, { recursive: true, force: true }))
 
+  let buildId
   for (const [mask, directoryMode, fileMode] of [['022', 0o755, 0o644], ['077', 0o700, 0o600]]) {
     await t.test('umask ' + mask, async t => {
       const target = mkdtempSync(join(staging, mask + '-'))
@@ -34,12 +35,20 @@ test('交付包在不同解压权限下均可初始化数据库并启动 Web', a
 
       const stack = await startStack(t, root)
       const { origin, compose } = stack
+      const images = {}
       for (const service of ['bootstrap', 'migrate', 'web']) {
         const id = compose('ps', '--all', '--quiet', service)
-        const status = execFileSync('docker', ['inspect', '--format',
-          '{{.Config.User}} {{.State.Status}} {{.State.ExitCode}}', id], { encoding: 'utf8' })
-        assert.equal(status.trim(), service === 'web' ? 'node running 0' : 'node exited 0', service)
+        const [image, ...status] = execFileSync('docker', ['inspect', '--format',
+          '{{.Image}} {{.Config.User}} {{.State.Status}} {{.State.ExitCode}}', id], { encoding: 'utf8' }).trim().split(' ')
+        images[service] = image
+        assert.equal(status.join(' '), service === 'web' ? 'node running 0' : 'node exited 0', service)
       }
+      assert.equal(images.bootstrap, images.migrate)
+      assert.notEqual(images.web, images.migrate)
+      const currentBuild = compose('exec', '-T', 'web', 'cat', '.next/BUILD_ID')
+      assert.ok(currentBuild)
+      if (mask === '022') buildId = currentBuild
+      else assert.equal(currentBuild, buildId, '仅解压权限不同，不应重新编译 Next.js')
       const applied = compose('exec', '-T', 'db', 'psql', '-XAt', '-U', 'neolab', '-d', 'neolab',
         '-c', 'SELECT version FROM public.neolab_migrations ORDER BY version')
       assert.deepEqual(applied.split('\n'), sql)
